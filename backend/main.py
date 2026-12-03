@@ -1,4 +1,6 @@
 import os
+import re
+import time
 import json
 import requests
 from datetime import datetime
@@ -31,6 +33,9 @@ except Exception as e:
     print(f"Erreur init Firebase: {e}")
 
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+# Alias "latest" : suit automatiquement le modèle Flash courant de Google.
+# Pour figer une version précise, définir GEMINI_MODEL dans les variables d'environnement Render.
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
 
 # --- SÉCURITÉ : seules les requêtes signées par le compte admin sont acceptées ---
 # Le front envoie "Authorization: Bearer <ID token Firebase>" ; on le vérifie avec le SDK admin.
@@ -70,7 +75,7 @@ def create_newsletter_content():
     
     # Appel de l'IA avec une limite de texte augmentée (max_output_tokens) pour ne pas couper la fin
     response = client.models.generate_content(
-        model='gemini-2.5-flash', # Flash est plus constant pour ce type de tâche que pro-latest
+        model=GEMINI_MODEL,
         contents=prompt,
         config=types.GenerateContentConfig(
             max_output_tokens=6000,
@@ -128,6 +133,98 @@ def execute_brevo_send(subject: str, html_content: str):
         return {"message": "Newsletter envoyée avec succès", "sent_count": len(email_list)}
     else:
         raise HTTPException(status_code=response.status_code, detail=response.text)
+
+# --- DONNÉES DE MARCHÉ (proxy) : la clé Finnhub reste sur le serveur ---
+FINNHUB_API_KEY = os.environ.get("FINNHUB_API_KEY")
+SYMBOL_RE = re.compile(r"^[A-Z][A-Z0-9.\-]{0,9}$")
+_cache = {}
+
+def cached(key: str, ttl: int, fetch):
+    """Petit cache mémoire : protège les quotas gratuits des APIs."""
+    hit = _cache.get(key)
+    if hit and time.time() - hit[0] < ttl:
+        return hit[1]
+    value = fetch()
+    _cache[key] = (time.time(), value)
+    return value
+
+def check_symbol(symbol: str) -> str:
+    symbol = symbol.upper()
+    if not SYMBOL_RE.match(symbol):
+        raise HTTPException(status_code=400, detail="Symbole invalide")
+    return symbol
+
+@app.get("/api/quote")
+def api_quote(symbol: str):
+    symbol = check_symbol(symbol)
+    def fetch():
+        r = requests.get("https://finnhub.io/api/v1/quote",
+                         params={"symbol": symbol, "token": FINNHUB_API_KEY}, timeout=10)
+        r.raise_for_status()
+        price = r.json().get("c")
+        if not price:
+            raise HTTPException(status_code=502, detail=f"Prix indisponible pour {symbol}")
+        return {"symbol": symbol, "price": price}
+    return cached(f"quote:{symbol}", 60, fetch)
+
+@app.get("/api/pe")
+def api_pe(symbol: str):
+    symbol = check_symbol(symbol)
+    def fetch():
+        r = requests.get("https://finnhub.io/api/v1/stock/metric",
+                         params={"symbol": symbol, "metric": "valuation", "token": FINNHUB_API_KEY}, timeout=10)
+        r.raise_for_status()
+        pe = (r.json().get("metric") or {}).get("peNormalizedAnnual")
+        return {"symbol": symbol, "pe": pe}
+    return cached(f"pe:{symbol}", 6 * 3600, fetch)
+
+@app.get("/api/spy")
+def api_spy():
+    """Prix actuel du SPY et cours de référence pour la performance YTD.
+    Source principale : Yahoo Finance (sans clé, appelé côté serveur, mis en cache 10 min).
+    startOfYear = clôture du dernier jour de bourse de l'année précédente (définition standard du YTD).
+    Secours si Yahoo échoue : prix Finnhub + variable Render SPY_START_OF_YEAR (facultative)."""
+    def fetch_yahoo():
+        r = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/SPY",
+                         params={"range": "ytd", "interval": "1d"},
+                         headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
+        r.raise_for_status()
+        meta = r.json()["chart"]["result"][0]["meta"]
+        return {"current": meta.get("regularMarketPrice"), "startOfYear": meta.get("chartPreviousClose")}
+    try:
+        data = cached("spy:yahoo", 10 * 60, fetch_yahoo)
+        if data["current"] and data["startOfYear"]:
+            return data
+    except Exception as e:
+        print(f"Yahoo SPY indisponible : {e}")
+    def fetch_finnhub():
+        r = requests.get("https://finnhub.io/api/v1/quote",
+                         params={"symbol": "SPY", "token": FINNHUB_API_KEY}, timeout=10)
+        return r.json().get("c") or None
+    start = os.environ.get("SPY_START_OF_YEAR")
+    return {
+        "current": cached("spy:finnhub", 10 * 60, fetch_finnhub),
+        "startOfYear": float(start) if start else None,
+    }
+
+# --- PREMIUM : après un paiement Stripe réussi, on pose premium:true (le client ne peut plus le faire) ---
+def require_user(authorization: str = Header(default="")):
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authentification requise")
+    try:
+        return firebase_auth.verify_id_token(authorization.split(" ", 1)[1])
+    except Exception:
+        raise HTTPException(status_code=401, detail="Jeton invalide ou expiré")
+
+@app.post("/api/sync-premium")
+def sync_premium(user: dict = Depends(require_user)):
+    uid = user["uid"]
+    paid = db.collection("users").document(uid).collection("payments") \
+        .where("status", "==", "succeeded").limit(1).get()
+    if not paid:
+        return {"premium": False}
+    db.collection("users").document(uid).set({"premium": True}, merge=True)
+    return {"premium": True}
 
 @app.get("/")
 async def root():

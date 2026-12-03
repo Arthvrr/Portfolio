@@ -229,7 +229,7 @@ var TransactionsAmountPerType = [27871.65, 9053.85, 19110, 110] //Achat, vente, 
 //FONCTIONS 
 
 //Obtenir le taux de change Dollar-Euro avec ExchangeRate
-const apiKeyCurrency = 'e5075f23dc192ea91c92c824';
+// (pas de clé nécessaire pour cette API)
 
 async function getExchangeRate() {
     try {
@@ -248,18 +248,18 @@ async function getExchangeRate() {
 }
 
 
-/// Remplacez 'YOUR_API_KEY' par votre clé API Finnhub
-const apiKey = 'cfeip41r01qoicaf4hk0cfeip41r01qoicaf4hkg';
+// Les cours passent par le backend Render : la clé Finnhub n'est plus dans le navigateur.
+const MARKET_API = 'https://stockspickeur-api.onrender.com/api';
 
 // Fonction pour récupérer le prix de l'action
 async function getStockPrice(symbol, index) {
     try {
-        const response = await fetch(`https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${apiKey}`);
+        const response = await fetch(`${MARKET_API}/quote?symbol=${encodeURIComponent(symbol)}`);
         const data = await response.json();
 
         // Vérifier si les données ont été récupérées avec succès
-        if (data.c) {
-            const price = data.c;
+        if (data.price) {
+            const price = data.price;
             stocksPrice[index] = price; // Stocker le prix dans l'indice correspondant de stocksPrice
         } else {
             console.log(`Erreur: Impossible de récupérer les données pour ${symbol}.`);
@@ -270,69 +270,27 @@ async function getStockPrice(symbol, index) {
 }
 
 
-// Clé API Twelve Data (à stocker de manière sécurisée en production)
-const TWELVE_DATA_API_KEY = '402fb2cdc8714fa4a45593cfe8108cae';
 
-// Fonction pour récupérer le prix actuel du SPY avec Twelve Data
-async function getCurrentSPYPrice() {
-    try {
-        const response = await fetch(`https://api.twelvedata.com/price?symbol=SPY&apikey=${TWELVE_DATA_API_KEY}`);
-        if (!response.ok) {
-            throw new Error(`Erreur HTTP: ${response.status}`);
-        }
-        const data = await response.json();
-        
-        if (data.code === 429) {
-            console.error('Limite de requêtes API atteinte pour Twelve Data');
-            return null;
-        }
-        
-        if (data.price) {
-            return parseFloat(data.price);
-        }
-        
-        console.error('Format de réponse inattendu de Twelve Data (prix actuel):', data);
-        return null;
-    } catch (error) {
-        console.error('Erreur avec Twelve Data (prix actuel):', error);
-        return null;
+// Prix du SPY (actuel et début d'année) via le backend, mis en commun pour ne faire qu'un appel
+let spyPromise = null;
+function getSPYPrices() {
+    if (!spyPromise) {
+        spyPromise = fetch(`${MARKET_API}/spy`)
+            .then(r => r.ok ? r.json() : { current: null, startOfYear: null })
+            .catch(error => {
+                console.error('Erreur SPY :', error);
+                return { current: null, startOfYear: null };
+            });
     }
+    return spyPromise;
 }
 
-// Fonction pour récupérer le prix du SPY au début de l'année avec Twelve Data
+async function getCurrentSPYPrice() {
+    return (await getSPYPrices()).current;
+}
+
 async function getStartSPYPrice() {
-    try {
-        const currentYear = new Date().getFullYear();
-        const startDate = `${currentYear}-01-01`;
-        const endDate = new Date().toISOString().split('T')[0]; // Date d'aujourd'hui
-        
-        const response = await fetch(
-            `https://api.twelvedata.com/time_series?symbol=SPY&interval=1day&start_date=${startDate}&end_date=${endDate}&apikey=${TWELVE_DATA_API_KEY}`
-        );
-        
-        if (!response.ok) {
-            throw new Error(`Erreur HTTP: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        
-        if (data.code === 429) {
-            console.error('Limite de requêtes API atteinte pour Twelve Data');
-            return null;
-        }
-        
-        if (data.values && data.values.length > 0) {
-            // Le premier jour de bourse de l'année est le dernier élément du tableau
-            const firstTradingDay = data.values[data.values.length - 1];
-            return parseFloat(firstTradingDay.close);
-        }
-        
-        console.error('Aucune donnée historique trouvée pour le début d\'année');
-        return null;
-    } catch (error) {
-        console.error('Erreur avec Twelve Data (prix début année):', error);
-        return null;
-    }
+    return (await getSPYPrices()).startOfYear;
 }
 
 // Ancien code supprimé et remplacé par la version avec proxy CORS
@@ -340,12 +298,12 @@ async function getStartSPYPrice() {
 // Fonction pour récupérer le PE ratio de l'action
 async function getPERatio(symbol, index) {
     try {
-        const response = await fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${symbol}&metric=valuation&token=${apiKey}`);
+        const response = await fetch(`${MARKET_API}/pe?symbol=${encodeURIComponent(symbol)}`);
         const data = await response.json();
 
         // Vérifier si les données ont été récupérées avec succès
-        if (data.metric && data.metric.peNormalizedAnnual) {
-            const peRatio = data.metric.peNormalizedAnnual;
+        if (data.pe) {
+            const peRatio = data.pe;
             stocksPERatio[index] = parseFloat(peRatio.toFixed(2)); // Stocker le PE ratio dans l'indice correspondant
         } else {
             console.log(`Erreur: Impossible de récupérer les données du PE ratio pour ${symbol}.`);

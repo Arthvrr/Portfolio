@@ -40,6 +40,10 @@ onAuthStateChanged(auth, async (user) => {
 
             const canAccess = hasPaid || hasManualAccess;
 
+            // Acheteur Stripe pas encore marqué premium : le backend pose premium:true
+            // (nécessaire pour les vidéos, dont la règle Storage lit ce champ). Sans bloquer la page.
+            if (hasPaid) syncPremiumOnce(user);
+
             // Redirection si l'utilisateur connecté n'a pas l'accès et tente d'entrer dans la formation
             if (isPremiumPage && !canAccess) {
                 redirectToPricing();
@@ -164,5 +168,28 @@ async function loadSecureVideo() {
             // Si la vidéo ne charge pas (pas connectée, ou supprimée), on peut cacher le lecteur
             // videoElement.parentElement.style.display = 'none'; 
         }
+    }
+}
+
+// --- SYNCHRONISATION PREMIUM (une fois par navigateur) ---
+async function syncPremiumOnce(user) {
+    const flag = `SP_premiumSynced_${user.uid}`;
+    try { if (localStorage.getItem(flag)) return; } catch (e) {}
+    try {
+        const userSnap = await getDoc(doc(db, "users", user.uid));
+        if (userSnap.exists() && userSnap.data().premium === true) {
+            try { localStorage.setItem(flag, '1'); } catch (e) {}
+            return;
+        }
+        const token = await user.getIdToken();
+        const res = await fetch('https://stockspickeur-api.onrender.com/api/sync-premium', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.ok && (await res.json()).premium) {
+            try { localStorage.setItem(flag, '1'); } catch (e) {}
+        }
+    } catch (error) {
+        console.error('Synchronisation premium impossible :', error);
     }
 }

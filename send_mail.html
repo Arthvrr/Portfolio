@@ -327,7 +327,10 @@
                     headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await auth.currentUser.getIdToken()}` }
                 });
 
-                if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
+                if (!response.ok) {
+                    const err = await response.json().catch(() => ({}));
+                    throw new Error(`HTTP ${response.status} : ${err.detail || 'erreur inconnue'}`);
+                }
 
                 const data = await response.json();
                 
@@ -345,7 +348,7 @@
             } catch (error) {
                 console.error("Erreur IA:", error);
                 aiStatus.classList.replace('text-indigo-300', 'text-red-500');
-                aiStatus.textContent = "❌ Erreur de connexion avec l'API.";
+                aiStatus.textContent = `❌ ${error.message}`;
             } finally {
                 generateAiBtn.disabled = false;
             }
