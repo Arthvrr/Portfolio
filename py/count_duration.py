@@ -1,6 +1,7 @@
 import os
 import subprocess
 
+
 def get_video_duration(file_path):
     try:
         result = subprocess.run(
@@ -11,43 +12,70 @@ def get_video_duration(file_path):
                 "-of", "default=noprint_wrappers=1:nokey=1",
                 file_path
             ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True
+            capture_output=True,
+            text=True,
+            check=True
         )
 
         return float(result.stdout.strip())
-    except Exception as e:
+
+    except (subprocess.CalledProcessError, ValueError, FileNotFoundError) as e:
         print(f"Erreur avec {file_path} : {e}")
-        return 0
-
-
-def get_total_duration(folder_path):
-    total_seconds = 0
-    video_extensions = (".mp4", ".avi", ".mkv", ".mov", ".flv", ".wmv", ".webm")
-
-    for root, _, files in os.walk(folder_path):
-        for file in files:
-            if file.lower().endswith(video_extensions):
-                file_path = os.path.join(root, file)
-                duration = get_video_duration(file_path)
-                total_seconds += duration
-                print(f"{file} : {int(duration)} secondes")
-
-    return int(total_seconds)
+        return None
 
 
 def format_duration(seconds):
-    hours = seconds // 3600
-    minutes = (seconds % 3600) // 60
-    secs = seconds % 60
-    return f"{hours}h {minutes}m {secs}s"
+    minutes = int(seconds) // 60
+    secs = int(seconds) % 60
+    return f"{minutes} min {secs} sec"
+
+
+def main():
+
+    # Chemin automatique vers ../formation/videos
+    folder = os.path.join("formation", "videos")
+
+    if not os.path.isdir(folder):
+        print(f"Dossier introuvable : {os.path.abspath(folder)}")
+        return
+
+    total_seconds = 0
+    video_count = 0
+
+    print(f"\nAnalyse des vidéos dans : {os.path.abspath(folder)}\n")
+    print("-" * 75)
+
+    # Parcourir tous les fichiers MP4, y compris les sous-dossiers
+    for root, _, files in os.walk(folder):
+
+        for file in sorted(files):
+
+            if file.lower().endswith(".mp4"):
+
+                file_path = os.path.join(root, file)
+                duration = get_video_duration(file_path)
+
+                if duration is None:
+                    continue
+
+                video_count += 1
+                total_seconds += duration
+
+                print(
+                    f"{file:<45} "
+                    f"{int(duration):>6} sec | "
+                    f"{format_duration(duration)}"
+                )
+
+    # Résultat final
+    total_seconds = int(total_seconds)
+
+    print("\n" + "=" * 75)
+    print(f"Nombre total de vidéos : {video_count}")
+    print(f"Durée totale en secondes : {total_seconds}")
+    print(f"Durée totale : {format_duration(total_seconds)}")
+    print("=" * 75)
 
 
 if __name__ == "__main__":
-    folder = input("Chemin du dossier : ")
-    total = get_total_duration(folder)
-
-    print("\nDurée totale :")
-    print(f"{total} secondes")
-    print(f"Soit : {format_duration(total)}")
+    main()

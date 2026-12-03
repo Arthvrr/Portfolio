@@ -3,12 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>4.8 Analyse Quantitative : La Croissance | Formation StocksPickeur</title>
+    <title>4.8. Analyse Quantitative : La Croissance | Formation StocksPickeur</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    
     <link rel="icon" href="../media/Logo/logo-black.ico" type="image/x-icon">
 
     <style>
@@ -16,7 +14,7 @@
         h1, h2, h3, h4, h5, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
         
         /* Styles pour le contenu du cours */
-        .prose p { margin-bottom: 1.5rem; line-height: 1.8; color: #475569; }
+        .prose p { margin-bottom: 1.5rem; line-height: 1.8; color: #475569; text-align: justify; }
         .prose h4 { font-size: 1.5rem; font-weight: 700; color: #1e293b; margin-top: 3rem; margin-bottom: 1.5rem; font-family: 'Plus Jakarta Sans', sans-serif; }
         .prose strong { color: #0f172a; font-weight: 600; }
         .prose ul, .prose ol { list-style: none; padding-left: 0; }
@@ -37,66 +35,26 @@
       gtag('config', 'G-5QFGNT3V2F');
     </script>
 </head>
-<body class="bg-slate-50 text-slate-600 antialiased">
+<body class="bg-slate-50 text-slate-600 antialiased selection:bg-indigo-100 selection:text-indigo-700">
 
     <header class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20">
-            
-            <a href="../index.html" class="flex items-center gap-3 group">
-                <img src="../media/Logo/Logo-White.png" alt="Logo StocksPickeur" class="h-10 w-auto filter invert group-hover:opacity-80 transition"> 
-                <span class="font-heading font-bold text-xl text-slate-900 tracking-tight">StocksPickeur</span>
-            </a>
-
-            <div class="hidden xl:flex items-center gap-8">
-                <nav class="flex gap-6">
-                    <a href="../calculator.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Calculateur</a>
-                    <a href="../portfolio.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Portefeuille</a>
-                    <a href="../moatpicks.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Analyses</a>
-                    <a href="../resources.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Ressources</a>
-                    <a href="../articles.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Articles</a>
-                    <a href="../formation.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Formation</a>
-                    <a href="../about.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">À Propos</a>
-                </nav>
-
-                <div class="h-6 w-px bg-slate-200"></div>
-
-                <a href="../account.html" id="header-auth-btn" class="bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-full hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center gap-2 transform hover:-translate-y-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                    </svg>
-                    Connexion
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="../index.html" class="flex items-center gap-3 group">
+                    <img src="../media/Logo/Logo-White.png" alt="Logo StocksPickeur" class="h-10 w-auto filter invert group-hover:opacity-80 transition"> 
+                    <span class="font-heading font-bold text-xl text-slate-900 tracking-tight">StocksPickeur</span>
                 </a>
-            </div>
-
-            <div class="xl:hidden flex items-center">
-                <button id="mobile-menu-btn" class="text-slate-500 hover:text-slate-900 focus:outline-none p-2">
-                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                </button>
+                <div class="hidden xl:flex items-center gap-8">
+                    <nav class="flex gap-6">
+                        <a href="../calculator.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Calculateur</a>
+                        <a href="../portfolio.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Portefeuille</a>
+                        <a href="../moatpicks.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Analyses</a>
+                        <a href="../resources.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Ressources</a>
+                    </nav>
+                </div>
             </div>
         </div>
-    </div>
-
-    <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 shadow-xl absolute w-full">
-        <nav class="flex flex-col px-4 pt-2 pb-6 space-y-3">
-            <a href="../calculator.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Calculateur</a>
-            <a href="../portfolio.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Portefeuille</a>
-            <a href="../moatpicks.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Analyses</a>
-            <a href="../resources.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Ressources</a>
-            <a href="../articles.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Articles</a>
-            <a href="../formation.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Formation</a>
-            <a href="../about.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">À Propos</a>
-            
-            <div class="border-t border-slate-100 pt-3 mt-2">
-                <a href="../account.html" id="mobile-auth-btn" class="flex justify-center w-full bg-slate-900 text-white font-bold px-5 py-3 rounded-xl hover:bg-slate-800 transition">
-                    <span id="mobile-nav-username">Connexion Espace Membre</span>
-                </a>
-            </div>
-        </nav>
-    </div>
-</header>
+    </header>
 
     <main class="pt-32 pb-24 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
 
@@ -115,111 +73,67 @@
             <h1 class="text-3xl md:text-4xl font-heading font-extrabold text-slate-900 mt-2 mb-4">4.8. Analyse Quantitative : La Croissance 🚀</h1>
         </div>
 
-        <div class="mb-10 not-prose"> 
-            <div class="flex items-center gap-2 mb-4">
-                <span class="bg-indigo-100 text-indigo-700 w-8 h-8 flex items-center justify-center rounded-lg text-lg">📺</span>
-                <h3 class="font-heading font-bold text-lg text-slate-900">Résumé du chapitre en vidéo</h3>
-            </div>
-            
-            <div class="rounded-2xl overflow-hidden shadow-xl border border-slate-200 bg-slate-900 aspect-video">
-                <video id="course-video" controls controlsList="nodownload" oncontextmenu="return false;" class="w-full h-full object-cover" preload="metadata">
-            <source id="video-source" data-video-name="4.8.mp4" type="video/mp4">
-            Votre navigateur ne supporte pas la lecture de vidéos.
-        </video>
-            </div>
-        </div>
-
         <article class="prose prose-slate max-w-none text-justify">
             
             <p>Maintenant que nous avons validé les bases, il est temps de regarder sous le capot pour voir si le moteur est puissant. En bourse, si une entreprise ne grandit pas, elle meurt. L'inflation augmente ses coûts chaque année ; si ses revenus n'augmentent pas plus vite, ses marges se font grignoter.</p>
-            <p>Nous allons analyser la croissance à travers trois indicateurs clés. Pour valider une entreprise "Quality", nous ne voulons pas une croissance explosive d'un an (trop risqué), mais une croissance <strong>régulière et ininterrompue</strong> sur une décennie.</p>
+            <p>Pour évaluer la dynamique d'une entreprise "Quality", nous ne cherchons pas un pic spéculatif d'un an, mais une capacité à composer sa croissance de manière régulière et soutenue sur le temps long. Pour mesurer cela mathématiquement, nous utilisons le <strong>CAGR (Compound Annual Growth Rate)</strong> sur une période de 5 ans.</p>
 
-            <h4>Critère 1 : La Croissance du Chiffre d'Affaires (Sales) 🌍</h4>
+            <div class="bg-slate-50 border-l-4 border-slate-800 p-6 rounded-r-xl my-8">
+                <strong class="text-slate-900 block mb-2 text-xl">🧮 Qu'est-ce que le CAGR ?</strong>
+                <p class="text-slate-700 m-0 mb-4">
+                    Le CAGR (Taux de Croissance Annuel Composé) lisse la croissance sur une période donnée. Plutôt que de regarder des variations en dents de scie (+20% une année, -5% l'autre), le CAGR vous donne le taux exact et constant auquel l'entreprise a grandi chaque année pour passer de son point de départ à son point d'arrivée. C'est l'outil par excellence pour mesurer la magie des intérêts composés.
+                </p>
+                <figure class="my-4 group cursor-pointer" onclick="openViewer('../media/Formation/cagr.png')">
+                    <img src="../media/Formation/cagr.png" alt="Explication visuelle du CAGR" class="clickable-image rounded-xl shadow-sm border border-slate-200 w-full object-cover">
+                </figure>
+            </div>
+
+            <p>Nous allons analyser cette croissance à travers nos trois indicateurs financiers vitaux. Pour passer haut la main la ScoreCard StocksPickeur, la règle est stricte sur chacun d'eux :</p>
+
+            <div class="p-5 border border-indigo-200 rounded-xl bg-indigo-50 mt-4 mb-8">
+                <strong class="text-indigo-800 text-lg">🎯 Le Test Quality (Appliqué aux 3 critères) :</strong><br>
+                <ul class="mt-3 space-y-2 text-indigo-900">
+                    <li>✅ <strong>+2 points</strong> si le CAGR 5 Ans est <strong>≥ 10 % par an</strong>.</li>
+                    <li>⚠️ <strong>+1 point</strong> si le CAGR 5 Ans est <strong>≥ 5 % par an</strong>.</li>
+                    <li>❌ <strong>+0 point</strong> si la croissance est inférieure à 5% par an.</li>
+                </ul>
+            </div>
+
+            <h4>Critère 1 : La Croissance du Chiffre d'Affaires (Sales / Revenue) 🌍</h4>
             <p>Le Chiffre d'Affaires (CA), c'est l'argent total qui rentre dans les caisses avant de payer la moindre facture. C'est la preuve que les clients achètent les produits. On l'appelle la "Top Line" (la ligne du haut du compte de résultat).</p>
             
-            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-xl my-8">
-                <strong class="text-indigo-900 block mb-2">💡 CA vs Bénéfice Net : Ne confondez pas !</strong>
-                <p class="text-sm text-indigo-800 m-0">
-                    Il est vital de distinguer ces deux notions :<br>
-                    🔹 <strong>Chiffre d'Affaires (Revenue) :</strong> C'est la taille du gâteau. C'est la quantité de produits vendus × le prix. Si le CA augmente, c'est que l'entreprise vend plus ou plus cher. C'est la vérité commerciale.<br>
-                    🔹 <strong>Bénéfice Net (Net Income) :</strong> C'est ce qui reste à la fin (Bottom Line) après avoir tout payé. Une entreprise peut augmenter son bénéfice <em>sans</em> augmenter ses ventes, simplement en virant des gens ou en coupant la R&D (optimisation des coûts).<br>
-                    👉 C'est pour cela que nous regardons d'abord la croissance du CA. On ne peut pas "tricher" indéfiniment sur les ventes. Si le CA stagne, l'entreprise finira par stagner.
-                </p>
-            </div>
-
-            <p>Une croissance du CA sur 10 ans prouve que l'entreprise opère sur un marché porteur et qu'elle prend des parts de marché à ses concurrents.</p>
-
-            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-xl my-8">
-                <strong class="text-indigo-900 block mb-2">Peter Lynch 🧠</strong>
-                <p class="italic text-indigo-800 m-0">"Si vous pouvez suivre une seule donnée, suivez les bénéfices. À long terme, le cours de l'action suivra toujours les bénéfices."</p>
-            </div>
-
-            <div class="p-4 border border-slate-200 rounded-lg bg-white mt-4">
-                <strong class="text-indigo-600">🎯 Le Test Quality :</strong><br>
-                ✅ <strong>+2 points</strong> si le CA a augmenté chaque année sur les 10 dernières années.<br>
-                ⚠️ <strong>+1 point</strong> si la croissance est présente sur au moins 7 années sur 10.<br>
-                ❌ <strong>+0 point</strong> sinon.
-            </div>
+            <p>Une croissance robuste (CAGR > 10%) du Chiffre d'Affaires prouve que l'entreprise opère sur un marché en expansion et qu'elle capte des parts de marché face à ses concurrents. C'est le carburant brut de l'entreprise.</p>
 
             <h4>Critère 2 : La Croissance du Bénéfice Par Action (EPS) 📈</h4>
             <p>Vendre plus, c'est bien. Mais gagner plus d'argent, c'est mieux. Le Bénéfice Par Action (BPA, ou <em>Earnings Per Share - EPS</em>) est le juge de paix pour l'actionnaire. C'est le profit net divisé par le nombre d'actions.</p>
             
-            <div class="bg-slate-50 border-l-4 border-slate-800 p-6 rounded-r-xl my-8">
-                <strong class="text-slate-900 block mb-2 text-xl">🧮 Le Bénéfice par Action - BPA (Earning per Shares - EPS)</strong>
-                <div class="text-lg font-mono text-indigo-600 bg-white inline-block px-4 py-2 rounded border border-indigo-100 mb-2 shadow-sm">
-                    EPS = Bénéfice Net (Net Income) / Nombre d'actions
-                </div>
-            </div>
+            <p>Une entreprise en Bourse a 2 façons d'augmenter son EPS : soit en augmentant son Bénéfice Net (le numérateur), soit en détruisant ses propres actions via des rachats massifs (le dénominateur). Les entreprises "Quality" font généralement les deux en même temps !</p>
 
-            <p>Une entreprise en Bourse a 2 façons d'augmenter son Bénéfice par Action : en augmentant la valeur du numérateur, c'est-à-dire son Bénéfice Net. La seconde option est en baissant son dénominateur, le nombre d'actions en circulation, donc via le rachat d'actions ! Une entreprise Quality fait en généralement les 2 en même temps pour booster son EPS.</p>
+            <figure class="my-10 group cursor-pointer" onclick="openViewer('../media/Formation/s&p500-price-vs-eps.png')">
+                <img src="../media/Formation/s&p500-price-vs-eps.png" 
+                     alt="Corrélation absolue entre le prix du S&P 500 et la croissance de l'EPS" 
+                     class="clickable-image rounded-xl shadow-lg border border-slate-100 w-full object-cover group-hover:opacity-95 transition">
+                <figcaption class="text-center text-sm text-slate-400 mt-3 italic">Le juge de paix : Sur le long terme, le prix d'une action suit avec une précision chirurgicale la croissance de son EPS.</figcaption>
+            </figure>
 
-            <p>Sur le long terme, <strong>le prix de l'action suit toujours la courbe de l'EPS</strong>. C'est mathématique.</p>
-
-            <div class="p-4 border border-slate-200 rounded-lg bg-white mt-4">
-                <strong class="text-indigo-600">🎯 Le Test Quality :</strong><br>
-                ✅ <strong>+2 points</strong> si l'EPS a augmenté chaque année sur les 10 dernières années.<br>
-                ⚠️ <strong>+1 point</strong> si la croissance est présente sur au moins 7 années sur 10.<br>
-                ❌ <strong>+0 point</strong> sinon.
+            <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 rounded-r-xl my-8">
+                <strong class="text-indigo-900 block mb-2">La citation à retenir 💬</strong>
+                <p class="italic text-indigo-800 m-0">"Si vous pouvez suivre une seule donnée, suivez les bénéfices. À long terme, le cours de l'action suivra toujours les bénéfices."<br>— <strong>Peter Lynch</strong></p>
             </div>
 
             <h4>Critère 3 : La Croissance du Free Cash Flow (FCF) 💰</h4>
-            <p>C'est mon indicateur préféré. On dit souvent : <em>"Revenue is vanity, Profit is sanity, but Cash is King"</em>. Le Bénéfice Net est une opinion comptable (on peut le manipuler avec des amortissements). Le Free Cash Flow est un fait.</p>
-            <p>C'est l'argent "cash" qui reste réellement dans la poche de l'entreprise une fois qu'elle a payé tous ses investissements nécessaires.</p>
+            <p>C'est l'indicateur roi. On dit souvent : <em>"Revenue is vanity, Profit is sanity, but Cash is King"</em>. Le Bénéfice Net reste une opinion comptable (modifiable par les amortissements). Le Free Cash Flow, lui, est une vérité inaltérable.</p>
+            <p>C'est l'argent "cash" qui reste réellement dans la poche de l'entreprise une fois qu'elle a payé tous ses investissements vitaux (CAPEX). Si le CAGR du FCF est supérieur à 10% sur 5 ans, vous avez face à vous une véritable machine à imprimer des billets, capable de vous verser des dividendes et de faire face à n'importe quelle crise économique.</p>
 
-            <div class="bg-slate-50 border-l-4 border-slate-800 p-6 rounded-r-xl my-8">
-                <strong class="text-slate-900 block mb-2 text-xl">🧮 Le Flux de Trésorerie Disponible (Free-Cash-Flow - FCF) </strong>
-                <div class="text-lg font-mono text-indigo-600 bg-white inline-block px-4 py-2 rounded border border-indigo-100 mb-2 shadow-sm">
-                    FCF = Cash Flow Opérationnel - CAPEX
-                </div>
-            </div>
+            <h4>🛠️ Comment vérifier le CAGR instantanément ? (Tuto financecharts.com)</h4>
+            <p>Inutile de sortir votre calculatrice pour utiliser la formule mathématique complexe du CAGR. Le site gratuit <strong>financecharts.com</strong> calcule tout cela pour vous dans la section "Growth Rate Metrics" située tout en bas de la page de l'entreprise.</p>
 
-            <p>Le CAPEX, ou Capital Expenditure, c'est l'argent dépensé pour acheter, entretenir ou améliorer des actifs physiques (usines, machines, ordinateurs, bâtiments). Si une entreprise doit dépenser tout son cash en CAPEX juste pour réparer ses vieilles usines (comme une compagnie aérienne), elle n'a pas de Free Cash Flow. Elle survit, mais elle ne crée pas de richesse pour vous. Nous cherchons des entreprises avec beaucoup de FCF et peu de CAPEX obligatoire.</p>
-
-            <p>Une entreprise dont le FCF grandit sur 10 ans est une machine à cash qui a les moyens de payer des dividendes croissants, de racheter ses actions ou de faire des acquisitions sans s'endetter.</p>
-
-            <div class="p-4 border border-slate-200 rounded-lg bg-white mt-4">
-                <strong class="text-indigo-600">🎯 Le Test Quality :</strong><br>
-                ✅ <strong>+2 points</strong> si le FCF a augmenté chaque année sur les 10 dernières années.<br>
-                ⚠️ <strong>+1 point</strong> si la croissance est présente sur au moins 7 années sur 10.<br>
-                ❌ <strong>+0 point</strong> sinon.
-            </div>
-
-            <h4>🛠️ Comment vérifier tout ça gratuitement ? (Tuto roic.ai)</h4>
-            <p>Pas besoin de payer des terminaux Bloomberg à 20 000€. Le site <strong>roic.ai</strong> est un outil gratuit et minimaliste incroyable qui vous donne 15 ans d'historique en un clin d'œil.</p>
-            <p>Voici comment lire le graphique "Financials" (ex: Mastercard) :</p>
-
-            <figure class="my-10 group cursor-pointer" onclick="openViewer('../media/Formation/MA-roic.ai.png')">
-                <img src="../media/Formation/MA-roic.ai.png" 
-                     alt="Graphique financier de Mastercard sur roic.ai" 
+            <figure class="my-10 group cursor-pointer" onclick="openViewer('../media/Formation/ma-croissance.png')">
+                <img src="../media/Formation/ma-croissance.png" 
+                     alt="Les métriques CAGR sur roic.ai" 
                      class="clickable-image rounded-xl shadow-lg border border-slate-100 w-full object-cover group-hover:opacity-95 transition">
-                <figcaption class="text-center text-sm text-slate-400 mt-3 italic">On voit clairement l'escalier montant régulier sur 15 ans. Dans le cadre de notre analyse, on regarde sur 10 ans.</figcaption>
+                <figcaption class="text-center text-sm text-slate-400 mt-3 italic">Exemple sur Mastercard (MA) : On regarde la colonne "5Y" (5 ans). Le CA croît de 15.3%, l'EPS de 16.7% et le FCF de 14.6%. Carton plein (3 x 2 = 6 points) !</figcaption>
             </figure>
-
-            <ul class="space-y-2 mt-4">
-                <li>🟡 <strong>Gross Profit / Sales (Ligne Jaune/Orange) :</strong> C'est votre Chiffre d'Affaires. On veut voir un escalier qui monte.</li>
-                <li>🔵 <strong>Free Cash Flow (Ligne Bleu Clair) :</strong> C'est votre FCF. Il doit suivre la même tendance.</li>
-                <li>🔴 <strong>Basic EPS (Ligne Rose) :</strong> C'est votre Bénéfice par Action. Vérifiez qu'il grandit aussi vite (voire plus vite) que le reste. On ne le voit pas sur l'image ici présente car il est beaucoup plus petit que les 2 autres, étant donné qu'il est divisé par le nombre d'actions en circulation.</li>
-            </ul>
 
             <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-8 mt-12 shadow-sm">
                 <h5 class="text-xl font-bold text-emerald-800 mb-4 flex items-center">
@@ -227,8 +141,8 @@
                     Ce qu'il faut retenir
                 </h5>
                 <p class="text-emerald-900 m-0 leading-relaxed">
-                    La croissance est la preuve de la réussite commerciale. Ne vous laissez pas impressionner par une seule bonne année. <br>
-                    Nous cherchons la <strong>consistance</strong>. Une entreprise qui arrive à faire croître simultanément ses Ventes (CA), ses Bénéfices (EPS) et son Cash (FCF) pendant 10 ans sans interruption est une perle rare qui mérite un score maximal dans notre section Croissance.
+                    La croissance est la preuve chiffrée de la réussite commerciale. Ne vous laissez pas impressionner par une seule bonne année. <br>
+                    Nous cherchons la <strong>consistance</strong>. Une entreprise qui arrive à faire croître simultanément ses Ventes (CA), ses Bénéfices (EPS) et son Cash (FCF) d'au moins 10 % par an pendant 5 ans (CAGR 5Y) est un bulldozer économique qui mérite un score maximal.
                 </p>
             </div>
 
@@ -275,22 +189,20 @@
     </div>
 
     <script>
-        // Gestion de la Lightbox
         var modal = document.getElementById("imageViewer");
         var modalImg = document.getElementById("enlargedImg");
 
         function openViewer(src) {
             modal.style.display = "block";
             modalImg.src = src;
-            document.body.style.overflow = "hidden"; // Empêche le scroll
+            document.body.style.overflow = "hidden";
         }
 
         function closeViewer() {
             modal.style.display = "none";
-            document.body.style.overflow = "auto"; // Réactive le scroll
+            document.body.style.overflow = "auto";
         }
         
-        // Fermer avec la touche Echap
         document.addEventListener('keydown', function(event) {
             if (event.key === "Escape") {
                 closeViewer();
@@ -313,19 +225,16 @@
         const chapterId = btn.getAttribute('data-chapter-id');
         const chapterTitle = btn.getAttribute('data-chapter-title');
 
-        // 1. Sauvegarde locale
         localStorage.setItem('SP_lastChapter', `${chapterId}.html`);
         localStorage.setItem('SP_lastChapterTitle', chapterTitle);
 
         let isCompleted = false;
 
-        // 2. Gestion Firebase
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 const userRef = doc(db, "users", user.uid);
                 
                 try {
-                    // Sauvegarde immédiate du chapitre visité dans Firestore
                     await setDoc(userRef, {
                         lastVisited: {
                             id: chapterId,
@@ -333,14 +242,12 @@
                         }
                     }, { merge: true });
 
-                    // Vérifier si le chapitre est déjà terminé au chargement
                     const docSnap = await getDoc(userRef);
                     if (docSnap.exists() && docSnap.data().completedChapters?.includes(chapterId)) {
                         isCompleted = true;
                         setButtonCompletedState();
                     }
 
-                    // Action au clic (Toggle)
                     btn.addEventListener('click', async () => {
                         btn.style.pointerEvents = 'none';
                         btn.style.opacity = '0.7';
@@ -354,9 +261,9 @@
                         } else {
                             isCompleted = true;
                             setButtonCompletedState();
-                            await setDoc(userRef, {
+                            await updateDoc(userRef, {
                                 completedChapters: arrayUnion(chapterId)
-                            }, { merge: true });
+                            });
                         }
                         
                         btn.style.pointerEvents = 'auto';

@@ -1,4 +1,3 @@
-console.log("🛡️ Auth-Guard : Système de sécurité LIVE");
 
 // --- GESTION DE L'AFFICHAGE ---
 const style = document.createElement('style');
@@ -24,14 +23,12 @@ onAuthStateChanged(auth, async (user) => {
         if (loginBtn) updateButtonToLoggedState(loginBtn, user);
 
         try {
-            console.group(`🔍 Vérification Accès : ${user.email}`);
 
             // A. Vérification du Paiement Unique (Le dossier 'payments' créé par Stripe)
             const paymentsRef = collection(db, "users", user.uid, "payments");
             const qPayment = query(paymentsRef, where("status", "==", "succeeded"));
             const paymentSnapshot = await getDocs(qPayment);
             const hasPaid = !paymentSnapshot.empty;
-            console.log("💰 Paiement Stripe détecté :", hasPaid ? "✅ OUI" : "❌ NON");
 
             // B. Vérification Manuelle (Le champ 'premium: true' dans Firestore)
             let hasManualAccess = false;
@@ -39,12 +36,9 @@ onAuthStateChanged(auth, async (user) => {
                 const userDocRef = doc(db, "users", user.uid);
                 const userSnap = await getDoc(userDocRef);
                 hasManualAccess = userSnap.exists() && userSnap.data().premium === true;
-                console.log("🔑 Accès manuel autorisé :", hasManualAccess ? "✅ OUI" : "❌ NON");
             }
 
             const canAccess = hasPaid || hasManualAccess;
-            console.log(canAccess ? "🟢 ACCÈS FORMATION VALIDÉ" : "🔴 ACCÈS FORMATION REFUSÉ");
-            console.groupEnd();
 
             // Redirection si l'utilisateur connecté n'a pas l'accès et tente d'entrer dans la formation
             if (isPremiumPage && !canAccess) {
@@ -114,9 +108,11 @@ function updateButtonToLoggedState(btn, user) {
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
         </div>
-        <span class="font-bold text-sm text-white">${pseudo}</span>
+        <span class="font-bold text-sm text-white" data-pseudo></span>
     </div>`;
     
+    // Le pseudo est inséré en texte brut (pas en HTML) pour éviter toute injection.
+    btn.querySelector('[data-pseudo]').textContent = pseudo;
     btn.href = accountLink;
     btn.classList.remove('bg-slate-900', 'bg-slate-800', 'invisible');
     btn.classList.add('px-4', 'py-2', 'bg-slate-900', 'rounded-full', 'hover:bg-slate-800', 'transition-all', 'border', 'border-slate-700'); 
@@ -163,7 +159,6 @@ async function loadSecureVideo() {
             // Injecte l'URL dans la balise HTML et charge la vidéo
             videoSource.src = url;
             videoElement.load(); 
-            console.log("🎬 Vidéo chargée avec succès depuis Firebase Storage !");
         } catch (error) {
             console.error("❌ Erreur de chargement de la vidéo :", error);
             // Si la vidéo ne charge pas (pas connectée, ou supprimée), on peut cacher le lecteur

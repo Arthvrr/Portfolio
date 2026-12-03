@@ -1,112 +1,182 @@
-Dans le chapitre précédent, nous avons appris à utiliser le DCF classique. C'est un outil puissant, mais il a une faiblesse majeure : il vous oblige à jouer les devins. Vous devez dire :
-"Je pense que l'entreprise va croître de 12% par an pendant 10 ans"
+Nous entrons maintenant dans le "Saint des Saints" de la finance. La méthode que je vais vous présenter est la seule qui est considérée comme
+théoriquement parfaite
+par les académiciens, les banquiers d'affaires, les experts en fusions-acquisitions et les analystes seniors de Wall Street.
+Il s'agit du
+DCF : Discounted Cash Flow
+(Flux de Trésorerie Actualisés).
+Jusqu'ici, nous avons utilisé des mesures
+relatives
+(comparaison avec les voisins). Le DCF est fondamentalement différent : c'est une mesure
+absolue
+. Elle ne se soucie pas de l'humeur du marché. Elle calcule ce que l'entreprise vaut intrinsèquement, comme si vous achetiez une machine à imprimer des billets, en se basant uniquement sur l'argent liquide (Cash Flow) qu'elle va générer dans le futur.
+1. Le Principe Fondamental : L'argent a un prix (Time Value of Money) ⏳
+Pour comprendre le DCF, vous devez intégrer une vérité économique absolue :
+1€ aujourd'hui vaut plus que 1€ dans 10 ans.
+Pourquoi ? Pour trois raisons majeures :
+L'inflation (Érosion monétaire) :
+Dans 10 ans, avec 1€, vous achèterez moins de pain ou d'essence qu'aujourd'hui. Votre pouvoir d'achat diminue avec le temps.
+Le coût d'opportunité (Le manque à gagner) :
+Si vous avez 1€ aujourd'hui, vous pouvez l'investir et gagner des intérêts. Si vous devez attendre 10 ans pour toucher cet euro, vous perdez 10 ans d'intérêts composés.
+Le risque (Incertitude) :
+L'avenir est par nature incertain. Une promesse de paiement dans 10 ans est beaucoup plus risquée qu'un paiement cash immédiat. L'entreprise peut faire faillite, une guerre peut éclater, ou la monnaie peut s'effondrer.
+Regardez ce schéma qui résume toute la philosophie du DCF :
+[dcf-schema.png]
+Notre but est de "ramener" (actualiser) tous les billets du futur vers la ligne du présent pour savoir combien ils valent réellement aujourd'hui.
+L'exercice du DCF consiste donc à estimer tout l'argent que l'entreprise va gagner dans le futur (les billets de droite sur le schéma), puis à appliquer une "décote" (appelée taux d'actualisation) pour savoir combien cette somme future représente en monnaie d'aujourd'hui (la Value of Asset à gauche). C'est une machine à remonter le temps financière.
+2. La Formule Mathématique (Ne fuyez pas !) 📐
+Je sais, cela ressemble à un cauchemar de cours de maths de terminale. Mais c'est plus simple qu'il n'y paraît une fois qu'on a la clé de lecture.
+[dcf-formule.png]
+Une somme de flux futurs, divisée par un taux de risque exponentiel.
+Déchiffrons les hiéroglyphes ensemble :
+CF (Cash Flow) :
+C'est le Free Cash Flow que l'entreprise va générer chaque année (Année 1, Année 2, etc.). C'est le carburant de la machine.
+r (Discount Rate) :
+C'est le taux d'actualisation (ou taux de décote). C'est la "gravité" qui réduit la valeur de l'argent futur. Plus ce taux est élevé, plus l'argent futur vaut peu aujourd'hui.
+n :
+Le nombre d'années (la distance temporelle). Plus l'argent est loin dans le temps (n grand), plus il est écrasé par le taux r.
+3. Le Choix du Taux (Discount Rate) : WACC vs Hurdle Rate ⚖️
+La question cruciale qui change tout le résultat du modèle est :
+"Quel taux 'r' dois-je utiliser pour décoter mes cash flows ?"
+C'est là que réside toute la subjectivité de l'analyse.
+Il existe deux écoles qui s'affrontent :
+A. L'Approche Académique : Le WACC (Weighted Average Cost of Capital)
+Les professionnels, les banquiers et les directeurs financiers utilisent le WACC (Coût Moyen Pondéré du Capital). C'est une formule complexe qui tente de calculer scientifiquement combien "coûte" l'argent pour l'entreprise.
+Le WACC fait une moyenne pondérée entre :
+Le coût de la dette (les intérêts payés aux banques).
+Le coût des capitaux propres (le risque exigé par les actionnaires, basé sur la volatilité de l'action ou "Bêta").
+[wacc.png]
+Le WACC est un monstre mathématique mélangeant prime de risque, taux sans risque et bêta. Heureusement, vous n'avez pas besoin de le calculer à la main (voir plus bas).
+B. L'Approche Pragmatique : Le Hurdle Rate (Taux d'Exigence)
+En tant qu'investisseur particulier, vous n'êtes pas obligé de suivre la théorie financière à la lettre. Vous pouvez utiliser votre propre "Hurdle Rate" (Taux de Seuil). C'est le rendement annuel minimum pour lequel vous acceptez de sortir votre argent de votre poche.
+"Je refuse d'investir pour moins de 10% par an."
+-> Votre taux d'actualisation est de 10%.
+"C'est une start-up risquée, je veux 15% de sécurité."
+-> Votre taux est de 15%.
+Cette méthode est plus personnelle et garantit que si l'action est "sous-évaluée" selon ce taux, elle vous offrira le rendement que VOUS désirez.
+4. La Méthode en 3 étapes 🛠️
+Dans la pratique, voici comment se déroule une analyse DCF complète :
+[dcf-explanation.jpg]
+Le modèle coupe l'avenir en deux : les 5 prochaines années (visibles) et le reste de l'éternité (Terminal Value).
+La Phase de Croissance Explicite (Années 1 à 5 ou 10) :
+On estime la croissance du Cash Flow année par année. (Exemple : "Microsoft va faire croître son cash de 15% par an pendant 5 ans car le cloud est en boom"). C'est la partie "visible" de l'iceberg.
+La Valeur Terminale (L'Éternité) :
+On ne peut pas prévoir les flux année par année jusqu'à la fin des temps. On utilise donc un raccourci mathématique pour estimer ce que vaudra l'entreprise à la fin de l'année 5. On part du principe qu'elle ne mourra pas et continuera de croître doucement (au rythme de l'économie mondiale, soit 2% ou 3%) pour l'éternité.
+⚠️ Attention : Cette "Valeur Terminale" représente souvent 70% à 80% de la valeur totale calculée !
+L'Actualisation et la Somme :
+On prend tous ces montants futurs et on les ramène à la valeur d'aujourd'hui avec notre taux (WACC). On additionne le tout, on soustrait la dette nette, on divise par le nombre d'actions, et boum : on obtient la
+Valeur Intrinsèque par action
 .
-Mais soyons honnêtes : personne n'en sait rien. Si vous vous trompez et que la croissance est de 8% au lieu de 12%, votre calcul de valeur s'effondre.
-Il existe une méthode plus intelligente, plus humble et souvent plus efficace : le
-Reverse DCF
-(DCF Inversé). C'est la méthode favorite des investisseurs qui détestent faire des paris hasardeux, comme Charlie Munger.
-La Philosophie de l'Inversion 🧠
-"Inversez, inversez toujours le problème." (Invert, always invert)
-—
-Charlie Munger
-1. Le Concept : Ne cherchez pas le prix, cherchez les attentes 🧐
-Le DCF classique pose la question :
-"Si l'entreprise croît de 10%, quel devrait être son prix ?"
-Le Reverse DCF inverse l'équation :
-"Au prix actuel de 100€, quelle croissance le marché attend-il ?"
-Au lieu de produire une "valeur théorique" (qui peut être fausse), le Reverse DCF vous donne le
-taux de croissance implicite
-(Implied Growth Rate) intégré dans le cours de bourse. C'est une vérification de la réalité.
-[high-vs-low-expectations.png]
-L'analogie du saut en hauteur : Un prix élevé (à gauche) impose une barre très haute. L'entreprise doit faire une performance olympique pour justifier son prix. Un prix bas (à droite) place la barre au sol : même une performance médiocre suffit.
-L'analogie du Saut en Hauteur est parfaite :
-DCF Classique :
-Vous essayez de deviner à quelle hauteur l'athlète va sauter. C'est difficile.
-Reverse DCF :
-Vous regardez à quelle hauteur la barre est
-déjà
-placée par le marché (le Prix). Vous n'avez plus qu'à vous demander :
-"La barre est-elle trop haute pour lui ?"
-.
-2. Comment l'utiliser pour prendre une décision ? ✅
-Une fois que le Reverse DCF vous a donné le taux attendu par le marché, la décision devient binaire et simple.
-🟢 Scénario A : Sous-évaluation
-Le Reverse DCF vous dit : "Le marché attend
-5%
-de croissance."
-Vous savez que l'entreprise fait historiquement
-12%
-.
-👉 OPPORTUNITÉ.
-La barre est très basse. L'entreprise peut facilement sauter par-dessus. Le marché est trop pessimiste.
-🔴 Scénario B : Surévaluation
-Le Reverse DCF vous dit : "Le marché attend
-35%
-de croissance."
-C'est énorme. Très peu d'entreprises maintiennent ce rythme.
-👉 DANGER.
-La barre est placée à un niveau olympique. Au moindre faux pas (croissance de "seulement" 20%), le cours va s'effondrer.
-3. Étude de Cas : Nvidia vs Coca-Cola 🥊
-Pour comprendre la puissance de l'outil, comparons deux entreprises fictives aux profils opposés.
-Cas 1 : L'entreprise "Hype" (Ex: Nvidia en haut de cycle)
-L'action est très chère. Vous lancez un Reverse DCF. L'outil vous dit :
-"Pour justifier ce prix, l'entreprise doit croître de
-42% par an
-pendant 10 ans."
-Votre analyse :
-Est-ce physiquement possible ? Une entreprise de cette taille peut-elle doubler de taille tous les 2 ans pendant une décennie ? C'est peu probable. Le prix intègre déjà la perfection. Il n'y a aucune marge de sécurité.
-Cas 2 : L'entreprise "Ennuyeuse" (Ex: Coca-Cola ou une Assurance)
-L'action semble stagner. Vous lancez un Reverse DCF. L'outil vous dit :
-"Le marché attend une croissance de
-0%
-(stagnation)."
-Votre analyse :
-L'entreprise vend toujours des canettes, augmente ses prix avec l'inflation, et rachète ses actions. Elle fera probablement 4% ou 5% de croissance sans effort. Le marché a placé la barre au sol. C'est un investissement très sûr (Asymétrie positive).
-4. Le "Test de Sanité" Historique (Reality Check) 🕵️‍♂️
-Le Reverse DCF vous donne un chiffre magique, disons
-15%
-. Le marché attend que l'entreprise croisse de 15% par an. Mais est-ce beaucoup ? Est-ce réaliste ?
-Pour le savoir, il faut appliquer le
-Test de Sanité Historique
-. Comparez simplement l'attente du futur (Reverse DCF) avec la réalité du passé (CAGR historique).
-La Loi des Grands Nombres :
-Il est extrêmement rare qu'une entreprise accélère sa croissance en devenant géante. Normalement, la croissance ralentit avec la taille. Si le marché attend une accélération soudaine, c'est un drapeau rouge.
-[abbv-cagr-5yrs.png]
-Exemple sur AbbVie : Le CAGR historique sur 5 ans est de
-5.87%
-(encadré rouge). Si le Reverse DCF vous dit que le marché attend
-15%
-de croissance, il y a un problème. Le marché est en plein délire optimiste.
-Le verdict du test de sanité :
-Implied Growth (Futur) < Historical CAGR (Passé) :
-✅ Feu Vert. Le marché s'attend à un ralentissement, ce qui est conservateur et normal. Vous avez une marge de sécurité.
-Implied Growth (Futur) > Historical CAGR (Passé) :
-❌ Feu Rouge. Le marché parie sur un miracle ou une accélération massive. C'est de la spéculation, pas de l'investissement.
-5. L'outil pour le faire (Intrinsic) 💻
-Mathématiquement, le Reverse DCF consiste à isoler la variable "g" (growth) dans la formule complexe du DCF. C'est impossible à faire de tête et pénible sur Excel (il faut utiliser la fonction "Valeur Cible").
-C'est pour cela que j'ai intégré cette fonctionnalité nativement dans l'application
+Le Verdict 👨‍⚖️
+Si le résultat du calcul DCF est
+150€
+et que l'action cote
+100€
+sur le marché : Vous avez une opportunité d'achat "Sous-évaluée" avec une Marge de Sécurité confortable.
+Si l'action cote
+200€
+: Elle est "Surévaluée". Le marché est trop optimiste ou accepte un rendement plus faible que le vôtre.
+5. Le Problème : C'est long, complexe et risqué 🤯
+Soyons honnêtes. Le DCF est magnifique en théorie, c'est l'outil intellectuel suprême. Mais en pratique, pour un investisseur particulier, c'est une usine à gaz :
+Il faut récupérer manuellement le Cash Flow, la Dette, le Cash, le nombre d'actions sur des sites tiers.
+Il faut trouver le Bêta pour calculer le WACC (ou le deviner).
+Il faut construire un tableur Excel complexe avec des risques d'erreurs de formule.
+C'est pour cela que j'ai développé
 Intrinsic
-que vous connaissez déjà.
+, une application macOS qui automatise tout : elle récupère les données via Finnhub, calcule le WACC, et génère le DCF instantanément. C'est l'outil que nous utiliserons pour gagner du temps.
+Outil MacOs
+Intrinsic
+Plus besoin d'Excel. L'app récupère les données financières en temps réel, calcule le WACC automatiquement grâce au Bêta, et vous donne la Valeur Intrinsèque + Reverse DCF en une seconde.
+Télécharger gratuitement
 [intrinsic.png]
-En haut à gauche, l'encadré vert : "Reverse DCF (Market Expectations)". Ici, pour justifier le prix de 191$, le marché attend 17.7% de croissance.
-Dans cet exemple sur l'application :
-Prix actuel :
-191.14 $
-Attente du marché (Reverse DCF) :
-17.7% de croissance annuelle.
-Votre estimation (FCF Growth Rate) :
-25% (dans la colonne de gauche).
-Verdict :
-L'attente du marché (17%) est INFÉRIEURE à votre estimation (25%). Le marché est plus pessimiste que vous. C'est donc potentiellement une bonne affaire (Sous-évaluée).
-🚀 Calculateur de Reverse DCF
-Testez par vous même la méthode de Reverse DCF par ici dans cet outil intégré à la Formation !
-Cliquez ici pour tester mon Calculateur de Reverse DCF
+🚀 Pas de Mac ?
+Testez par vous même la méthode DCF par ici dans ce calculateur DCF intégré à la Formation !
+Cliquez ici pour tester mon Calculateur DCF
+🏢
+6. Étude de Cas : Valoriser "CloudSecure Inc." (Ticker: CLDS)
+Pour bien ancrer la théorie, prenons un exemple réaliste que nous allons décortiquer étape par étape. Imaginons une entreprise de cybersécurité,
+"CloudSecure Inc."
+, cotée au Nasdaq. L'action s'échange actuellement à
+100 $
+. Notre but est de savoir si c'est un bon prix.
+📊 1. Les Faits (Le Passé/Présent)
+Ces données sont extraites des rapports financiers (ou de votre app Intrinsic) :
+Free Cash Flow (TTM) :
+500 Millions $ (C'est l'argent qu'elle gagne aujourd'hui).
+Cash en banque :
+100 Millions $ (Cagnotte de guerre).
+Dette Totale :
+200 Millions $ (Ce qu'elle doit aux banques).
+Nombre d'actions :
+100 Millions.
+🧠 2. Vos Hypothèses (Le Futur)
+C'est ici que vous faites votre travail d'analyste :
+Croissance (Growth) :
++10% par an pendant 5 ans (Le secteur est porteur).
+Risque (WACC) :
+10% (C'est le taux d'actualisation que nous choisissons).
+Sortie (Exit Multiple) :
+Dans 5 ans, nous revendrons l'entreprise 20 fois son cash flow (ratio standard pour la tech).
+Étape 3 : La Projection et l'Actualisation (Le Calcul)
+Regardons année par année comment l'argent futur perd de sa valeur quand on le ramène à aujourd'hui (à cause du taux de 10%).
+Année
+Le Cash Flow monte (+10%)
+La "Gravité" agit (Discount)
+Valeur Réelle (Aujourd'hui)
+Année 1
+550 M$
+On divise par 1.10^1
+500 M$
+Année 2
+605 M$
+On divise par 1.10^2
+500 M$
+Année 3
+665 M$
+On divise par 1.10^3
+500 M$
+Année 4
+732 M$
+On divise par 1.10^4
+500 M$
+Année 5
+805 M$
+On divise par 1.10^5
+500 M$
+REVENTE (Terminal)
+16 100 M$
+(805 M$ x 20)
+On divise aussi par 1.10^5
+(car l'argent arrive dans 5 ans)
+9 997 M$
+Étape 4 : L'Addition Finale
+Maintenant, nous avons toutes les pièces du puzzle. Nous additionnons la valeur actuelle de tous les cash flows futurs (les 5 années + la revente), nous ajoutons le cash qui dort en banque, et nous remboursons la dette aux banquiers.
+Somme des 5 années (500 x 5) :
+2 500 M$
++ Valeur Terminale (Revente) :
++ 9 997 M$
+= Valeur de l'Entreprise (Enterprise Value) :
+12 497 M$
++ Cash en banque (À nous) :
++ 100 M$
+- Dette à rembourser (Aux banques) :
+- 200 M$
+= VALEUR INTRINSÈQUE TOTALE (Equity) :
+12 397 M$
+Divisé par le nombre d'actions (100 M) :
+123.97 $ / action
+💡
+Conclusion de l'analyste :
+Le marché vend cette action à
+100 $
+. Vos calculs rationnels disent qu'elle vaut
+124 $
+. Vous avez identifié une sous-évaluation de
+24%
+. C'est une opportunité d'achat rationnelle, basée non pas sur l'espoir, mais sur les mathématiques du cash flow.
 🔑
 Ce qu'il faut retenir
-Le
-Reverse DCF
-est l'outil de vérification de la réalité (Reality Check).
-Au lieu de deviner le futur, il calcule ce que le marché "price" actuellement (la hauteur de la barre).
-Utilisez le
-Test de Sanité
-: Si la croissance attendue par le marché est supérieure à ce que l'entreprise a réalisé dans son passé glorieux, fuyez. C'est un piège spéculatif.
+Le DCF est la seule méthode qui calcule la valeur absolue d'une entreprise basée sur le futur, et non sur le passé.
+Le principe clé est l'actualisation : l'argent du futur vaut moins que l'argent d'aujourd'hui, à cause du risque et du temps.
+Bien que la théorie soit complexe (WACC, Terminal Value), des outils modernes comme
+Intrinsic
+vous permettent d'appliquer cette rigueur professionnelle instantanément, en gérant pour vous la récupération des données et les calculs complexes.

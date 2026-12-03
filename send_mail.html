@@ -324,7 +324,7 @@
             try {
                 const response = await fetch(`${RENDER_BACKEND_URL}/generate-newsletter`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' }
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await auth.currentUser.getIdToken()}` }
                 });
 
                 if (!response.ok) throw new Error(`Erreur HTTP: ${response.status}`);
@@ -370,7 +370,7 @@
             try {
                 const response = await fetch(`${RENDER_BACKEND_URL}/send-newsletter`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${await auth.currentUser.getIdToken()}` },
                     body: JSON.stringify({
                         subject: mailSubject.value,
                         // Remplacement des sauts de ligne pour un vrai rendu HTML dans l'email

@@ -2,11 +2,11 @@ import os
 import json
 import requests
 from datetime import datetime
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import firebase_admin
-from firebase_admin import credentials, firestore
+from firebase_admin import credentials, firestore, auth as firebase_auth
 from google import genai
 from google.genai import types # NOUVEL IMPORT POUR CONFIGURER LA LONGUEUR
 from dotenv import load_dotenv
@@ -31,6 +31,21 @@ except Exception as e:
     print(f"Erreur init Firebase: {e}")
 
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+
+# --- SÉCURITÉ : seules les requêtes signées par le compte admin sont acceptées ---
+# Le front envoie "Authorization: Bearer <ID token Firebase>" ; on le vérifie avec le SDK admin.
+ADMIN_UID = os.environ.get("ADMIN_UID", "Kb06OilqAFbpB0gPWAWaWaDaWlf1")
+
+def require_admin(authorization: str = Header(default="")):
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Authentification requise")
+    try:
+        decoded = firebase_auth.verify_id_token(authorization.split(" ", 1)[1])
+    except Exception:
+        raise HTTPException(status_code=401, detail="Jeton invalide ou expiré")
+    if decoded.get("uid") != ADMIN_UID:
+        raise HTTPException(status_code=403, detail="Accès réservé à l'administrateur")
+    return decoded
 
 class MailRequest(BaseModel):
     subject: str
@@ -92,7 +107,7 @@ def execute_brevo_send(subject: str, html_content: str):
     if not email_list:
         return {"error": "Aucun abonné trouvé.", "sent_count": 0}
 
-    url = "[https://api.brevo.com/v3/smtp/email](https://api.brevo.com/v3/smtp/email)"
+    url = "https://api.brevo.com/v3/smtp/email"
     headers = {
         "accept": "application/json",
         "api-key": os.environ.get("BREVO_API_KEY"),
@@ -119,7 +134,7 @@ async def root():
     return {"status": "API StocksPickeur en ligne 🟢"}
 
 @app.post("/generate-newsletter")
-async def generate_newsletter_route():
+async def generate_newsletter_route(admin: dict = Depends(require_admin)):
     try:
         subject, content = create_newsletter_content()
         return {"subject": subject, "ai_draft": content}
@@ -128,5 +143,5 @@ async def generate_newsletter_route():
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.post("/send-newsletter")
-async def send_newsletter_route(request: MailRequest):
+async def send_newsletter_route(request: MailRequest, admin: dict = Depends(require_admin)):
     return execute_brevo_send(request.subject, request.htmlContent)
