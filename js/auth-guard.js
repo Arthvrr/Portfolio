@@ -3,11 +3,18 @@
 const style = document.createElement('style');
 style.innerHTML = `body.auth-loading { visibility: hidden; opacity: 0; } body.auth-loaded { visibility: visible; opacity: 1; transition: opacity 0.5s ease-in; }`;
 document.head.appendChild(style);
-document.body.classList.add('auth-loading');
+// Seules les pages protégées sont masquées pendant la vérification : les pages publiques s'affichent tout de suite
+// (meilleur temps de chargement, et Google voit le contenu).
+const SP_PATH = window.location.pathname;
+const SP_GATED = SP_PATH.includes('formation') || SP_PATH.endsWith('portfolio.html') || SP_PATH.endsWith('account.html');
+if (SP_GATED) document.body.classList.add('auth-loading');
 
 import { auth, db, doc, getDoc, collection, query, where, getDocs, onAuthStateChanged, storage, ref, getDownloadURL } from './firebase-config.js';
 
 onAuthStateChanged(auth, async (user) => {
+    // Indice lu par js/layout.js pour cacher les appels « Créer un compte » aux membres connectés
+    try { user ? localStorage.setItem('sp-logged-in', '1') : localStorage.removeItem('sp-logged-in'); } catch (e) {}
+    document.documentElement.classList.toggle('sp-logged-in', !!user);
     const loginBtn = document.getElementById('header-auth-btn');
     const currentPath = window.location.pathname;
     

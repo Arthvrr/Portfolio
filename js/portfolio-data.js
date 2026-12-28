@@ -86,7 +86,8 @@ const FEE_FIELDS = [
 
 const SETTINGS_FIELDS = [
     ["safetyMargin", "Marge de sécurité (0,10 = 10 %)"],
-    ["netDividendRatio", "Ratio dividendes nets (0,85 = 15 % retenus)"]
+    ["netDividendRatio", "Ratio dividendes nets (0,85 = 15 % retenus)"],
+    ["qualityCriteria", "Nombre de critères de qualité (accueil)"]
 ];
 
 const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
@@ -311,7 +312,8 @@ function buildEditor(existing, transactions) {
 
     // Frais et paramètres
     panel.append(section("Frais et transactions", fieldsGrid(FEE_FIELDS, data.fees || {}, fees)));
-    panel.append(section("Paramètres de calcul", fieldsGrid(SETTINGS_FIELDS, data.settings || {}, settings, "md:grid-cols-2")));
+    panel.append(section("Paramètres de calcul", fieldsGrid(SETTINGS_FIELDS, data.settings || {}, settings, "md:grid-cols-3"),
+        "Le nombre de critères, le nombre de lignes, les années d'expérience et la performance de la dernière année terminée sont recopiés sur la page d'accueil à chaque enregistrement."));
 
     // Actions
     const status = el("p", { class: "text-sm" });
@@ -387,9 +389,26 @@ function buildEditor(existing, transactions) {
             out.transactions = sortTransactions(out.transactions).reverse(); // ordre chronologique
 
             await setDoc(PORTFOLIO_REF, out);
+
+            // Chiffres publics de la page d'accueil (lisibles sans connexion)
+            let homeWarning = "";
+            try {
+                const lastIdx = out.history.returnPercent.length - 1; // dernière année terminée
+                await setDoc(doc(db, "public", "home"), {
+                    linesCount: out.positions.length,
+                    experienceYears: out.current.year - out.history.years[0] + 1,
+                    qualityCriteria: out.settings.qualityCriteria,
+                    lastYear: lastIdx >= 0 ? out.history.years[lastIdx] : null,
+                    lastYearPerf: lastIdx >= 0 ? out.history.returnPercent[lastIdx] : null,
+                    updatedAt: out.updatedAt
+                });
+            } catch (e) {
+                console.error("Accueil non mis à jour :", e);
+                homeWarning = " (accueil non mis à jour : ajoute la règle « public » dans Firestore)";
+            }
             status.className = "text-sm text-emerald-600 font-semibold";
-            status.textContent = "✅ Enregistré ! Rechargement…";
-            setTimeout(() => location.reload(), 800);
+            status.textContent = "✅ Enregistré ! Rechargement…" + homeWarning;
+            setTimeout(() => location.reload(), homeWarning ? 4000 : 800);
         } catch (e) {
             console.error(e);
             status.className = "text-sm text-red-600 font-semibold";

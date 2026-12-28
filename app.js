@@ -235,7 +235,8 @@ var dividendMonthsOfShares = [
 // Paramètres de calcul
 var SP_settings = {
     safetyMargin: 0.10,    // marge de sécurité appliquée au prix juste (10 %)
-    netDividendRatio: 0.85 // dividendes nets = bruts x 0,85 (retenue à la source)
+    netDividendRatio: 0.85, // dividendes nets = bruts x 0,85 (retenue à la source)
+    qualityCriteria: 15     // nombre de critères de la ScoreCard (affiché sur l'accueil)
 };
 
 // Année en cours (anciennes variables "temp" de main())

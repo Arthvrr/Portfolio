@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>StocksPickeur | Investissement Quality</title>
+    <title>StocksPickeur : investir en Bourse avec le Quality Investing</title>
+    <meta name="description" content="Investir en Bourse dans des entreprises de qualité : mon portefeuille réel en toute transparence, des analyses d&#x27;actions et une formation au Quality Investing.">
+    <link rel="canonical" href="https://stockspickeur.eu/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="StocksPickeur">
+    <meta property="og:locale" content="fr_BE">
+    <meta property="og:title" content="StocksPickeur : investir en Bourse avec le Quality Investing">
+    <meta property="og:description" content="Investir en Bourse dans des entreprises de qualité : mon portefeuille réel en toute transparence, des analyses d&#x27;actions et une formation au Quality Investing.">
+    <meta property="og:url" content="https://stockspickeur.eu/">
+    <meta property="og:image" content="https://stockspickeur.eu/media/og/og-default.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@StocksPickeur">
+    <meta name="theme-color" content="#0f172a">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://stockspickeur.eu/#org", "name": "StocksPickeur", "url": "https://stockspickeur.eu/", "logo": "https://stockspickeur.eu/media/Logo/icon-512.png", "sameAs": ["https://x.com/StocksPickeur", "https://www.instagram.com/stockspickeur/", "https://www.linkedin.com/company/stockspickeur"]}, {"@type": "WebSite", "@id": "https://stockspickeur.eu/#site", "name": "StocksPickeur", "url": "https://stockspickeur.eu/", "inLanguage": "fr", "publisher": {"@id": "https://stockspickeur.eu/#org"}}]}</script>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/theme-dark.css">
@@ -22,13 +37,7 @@
         details > summary::-webkit-details-marker { display: none; }
     </style>
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5QFGNT3V2F"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-5QFGNT3V2F');
-    </script>
+    <script src="js/consent.js"></script>
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
@@ -42,62 +51,8 @@
 </head>
 <body class="bg-slate-50 text-slate-600 antialiased selection:bg-indigo-100 selection:text-indigo-700">
 
-    <header class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-20">
-            
-            <a href="index.html" class="flex items-center gap-3 group">
-                <img src="./media/Logo/Logo-White.png" alt="Logo StocksPickeur" class="h-10 w-auto filter invert group-hover:opacity-80 transition"> 
-                <span class="font-heading font-bold text-xl text-slate-900 tracking-tight">StocksPickeur</span>
-            </a>
-
-            <div class="hidden xl:flex items-center gap-8">
-                <nav class="flex gap-6">
-                    <a href="portfolio.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Portefeuille</a>
-                    <a href="moatpicks.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Analyses</a>
-                    <a href="resources.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Ressources</a>
-                    <a href="articles.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Articles</a>
-                    <a href="formation.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Formation</a>
-                    <a href="about.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">À Propos</a>
-                </nav>
-
-                <div class="h-6 w-px bg-slate-200"></div>
-
-                <a href="account.html" id="header-auth-btn" class="bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-full hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center gap-2 transform hover:-translate-y-0.5">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                    </svg>
-                    Connexion
-                </a>
-            </div>
-
-            <div class="xl:hidden flex items-center">
-                <button id="mobile-menu-btn" class="text-slate-500 hover:text-slate-900 focus:outline-none p-2">
-                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 shadow-xl absolute w-full">
-        <nav class="flex flex-col px-4 pt-2 pb-6 space-y-3">
-            <a href="portfolio.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Portefeuille</a>
-            <a href="moatpicks.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Analyses</a>
-            <a href="resources.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Ressources</a>
-            <a href="articles.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Articles</a>
-            <a href="formation.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Formation</a>
-            <a href="about.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">À Propos</a>
-            
-            <div class="border-t border-slate-100 pt-3 mt-2">
-                <a href="account.html" id="mobile-auth-btn" class="flex justify-center w-full bg-slate-900 text-white font-bold px-5 py-3 rounded-xl hover:bg-slate-800 transition">
-                    <span id="mobile-nav-username">Connexion Espace Membre</span>
-                </a>
-            </div>
-        </nav>
-    </div>
-</header>
+    <header id="site-header" class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300" data-accent="indigo"></header>
+    <script src="js/layout.js"></script>
 
     <section class="pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden relative">
         <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-indigo-100 rounded-full blur-3xl opacity-50 mix-blend-multiply"></div>
@@ -146,7 +101,7 @@
                 
                 <div class="py-8 text-center px-4">
                     <div id="home-perf-year" class="text-3xl lg:text-4xl font-extrabold text-emerald-600 mb-1">+18,55%</div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Performance 2025</div>
+                    <div id="home-perf-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Performance 2025</div>
                 </div>
 
                 <div class="py-8 text-center px-4">
@@ -160,7 +115,7 @@
                 </div>
 
                 <div class="py-8 text-center px-4">
-                    <div class="text-3xl lg:text-4xl font-extrabold text-purple-600 mb-1">15</div>
+                    <div id="home-criteria-count" class="text-3xl lg:text-4xl font-extrabold text-purple-600 mb-1">15</div>
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Critères de Qualité</div>
                 </div>
 
@@ -433,11 +388,18 @@
             </div>
             <h2 class="text-3xl font-bold text-slate-900 mb-4">Suivez mes mouvements en direct</h2>
             <p class="text-lg text-slate-600 mb-8">
-                Je partage mes réflexions, mes achats/ventes et l'actualité des entreprises de qualité sur X (Twitter) au quotidien.
+                Je partage mes réflexions, mes achats/ventes et l'actualité des entreprises de qualité au quotidien sur X, et mes graphiques chaque semaine sur Instagram.
             </p>
-            <a href="https://x.com/StocksPickeur" target="_blank" class="inline-flex items-center justify-center px-8 py-3 border border-slate-300 shadow-sm text-base font-medium rounded-full text-slate-700 bg-white hover:bg-slate-50 transition">
-                Suivre @StocksPickeur
-            </a>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <a href="https://x.com/StocksPickeur" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-8 py-3 border border-slate-300 shadow-sm text-base font-medium rounded-full text-slate-700 bg-white hover:bg-slate-50 transition">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4 fill-current"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.008 5.964H5.078z"></path></svg>
+                    Suivre sur X
+                </a>
+                <a href="https://www.instagram.com/stockspickeur/" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-8 py-3 shadow-sm text-base font-medium rounded-full text-white bg-gradient-to-r from-amber-500 via-pink-500 to-purple-600 hover:opacity-90 transition">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+                    Suivre sur Instagram
+                </a>
+            </div>
         </div>
     </section>
 
@@ -502,7 +464,7 @@
                         </span>
                     </summary>
                     <p class="text-slate-600 mt-4 leading-relaxed">
-                        Transparence totale. Vous pouvez consulter l'évolution exacte de mon patrimoine, mes gains et mes pertes mois par mois sur la page <a href="pages/wallet.html" class="text-indigo-600 font-bold hover:underline">Portefeuille</a>.
+                        Transparence totale. Vous pouvez consulter l'évolution exacte de mon patrimoine, mes gains et mes pertes mois par mois sur la page <a href="portfolio.html" class="text-indigo-600 font-bold hover:underline">Portefeuille</a>.
                     </p>
                 </details>
             </div>
@@ -609,21 +571,7 @@
         </p>
     </div>
 
-    <footer class="bg-slate-950 py-12 border-t border-slate-900">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <div class="flex items-center justify-center gap-3 mb-6 opacity-60 filter grayscale hover:grayscale-0 transition duration-500">
-                 <img src="./media/Logo/Logo-White.png" alt="Logo" class="h-8">
-            </div>
-            
-            <div class="max-w-4xl mx-auto text-xs text-slate-500 leading-relaxed mb-8">
-                <strong class="text-slate-400">Avertissement :</strong> Le contenu de ce site est fourni à titre informatif et éducatif uniquement. StocksPickeur partage ses opinions personnelles et ses propres investissements. Cela ne constitue en aucun cas un conseil en investissement, une recommandation d'achat ou de vente, ni une sollicitation. Investir en bourse comporte des risques, y compris la perte totale du capital investi. Faites vos propres recherches ou consultez un conseiller financier agréé avant de prendre toute décision.
-            </div>
-
-            <p class="text-slate-600 text-sm font-medium">
-                &copy; 2026 StocksPickeur. Fait avec passion en Belgique 🇧🇪
-            </p>
-        </div>
-    </footer>
+    <footer id="site-footer" class="bg-slate-950 py-12 border-t border-slate-900"></footer>
 
     <script>
         // Sélectionne le bouton hamburger et le menu mobile
@@ -635,41 +583,7 @@
             // "toggle" ajoute la classe si elle n'y est pas, ou l'enlève si elle y est
             menu.classList.toggle('hidden');
         });
-        // --- DONNÉES AUTOMATIQUES (Ajustées à ta demande) ---
-        // Le script va confirmer les chiffres déjà présents dans le HTML
-        
-        const tickerOfShares = ["ASML", "GOOGL","MA", "MSFT","NVDA", "V"]; 
-        
-        const annualReturnPercent = [0, 8.26, 30.76, 18.55]; 
-        
-        // --- MISE À JOUR DU DOM ---
-        document.addEventListener('DOMContentLoaded', () => {
-            
-            // 1. Nombre de lignes
-            const linesEl = document.getElementById('home-lines-count');
-            if(linesEl) linesEl.textContent = tickerOfShares.length;
-
-            // 2. Performance Année en cours
-            const lastPerf = annualReturnPercent[annualReturnPercent.length - 1];
-            const perfElement = document.getElementById('home-perf-year');
-            
-            if(perfElement) {
-                // Formatage propre : +18,55%
-                perfElement.textContent = (lastPerf > 0 ? '+' : '') + lastPerf.toString().replace('.', ',') + '%';
-                
-                // Couleur (Vert si positif, Rouge si négatif)
-                if (lastPerf < 0) {
-                    perfElement.classList.remove('text-emerald-600');
-                    perfElement.classList.add('text-red-500');
-                } else {
-                    perfElement.classList.add('text-emerald-600');
-                }
-            }
-
-            // 3. Années d'expérience
-            const yearsEl = document.getElementById('home-years-count');
-            if(yearsEl) yearsEl.textContent = (annualReturnPercent.length + 1) + ' Ans';
-        });
+        // Les chiffres clés (performance, expérience, lignes, critères) sont chargés par js/home-stats.js
         // --- GESTION DE LA POP-UP PORTFOLIO ---
         const popup = document.getElementById('portfolio-popup');
         const closeBtn = document.getElementById('close-popup');
@@ -708,6 +622,7 @@
         });
     </script>
 <script type="module" src="./js/auth-guard.js"></script>
+<script type="module" src="./js/home-stats.js"></script>
 
     <script>
     if ('serviceWorker' in navigator) {

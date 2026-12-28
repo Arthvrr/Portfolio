@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /backend/
+Disallow: /py/
+Disallow: /plain-text/
+Disallow: /others/
+Disallow: /data/
+Disallow: /todo
+
+Sitemap: https://stockspickeur.eu/sitemap.xml

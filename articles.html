@@ -3,7 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Articles & Analyses | StocksPickeur</title>
+    <title>Articles et analyses Bourse | StocksPickeur</title>
+    <meta name="description" content="Analyses de fond, décryptages de résultats trimestriels et longs formats sur les entreprises de qualité : DCF, portefeuille, récap des marchés.">
+    <link rel="canonical" href="https://stockspickeur.eu/articles.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="StocksPickeur">
+    <meta property="og:locale" content="fr_BE">
+    <meta property="og:title" content="Articles et analyses Bourse | StocksPickeur">
+    <meta property="og:description" content="Analyses de fond, décryptages de résultats trimestriels et longs formats sur les entreprises de qualité : DCF, portefeuille, récap des marchés.">
+    <meta property="og:url" content="https://stockspickeur.eu/articles.html">
+    <meta property="og:image" content="https://stockspickeur.eu/media/og/og-default.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@StocksPickeur">
+    <meta name="theme-color" content="#0f172a">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Articles et analyses", "url": "https://stockspickeur.eu/articles.html", "inLanguage": "fr", "publisher": {"@type": "Organization", "@id": "https://stockspickeur.eu/#org", "name": "StocksPickeur", "url": "https://stockspickeur.eu/", "logo": "https://stockspickeur.eu/media/Logo/icon-512.png", "sameAs": ["https://x.com/StocksPickeur", "https://www.instagram.com/stockspickeur/", "https://www.linkedin.com/company/stockspickeur"]}}</script>
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="css/theme-dark.css">
@@ -18,13 +33,7 @@
         h1, h2, h3, h4, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5QFGNT3V2F"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-5QFGNT3V2F');
-    </script>
+    <script src="js/consent.js"></script>
 
     <!-- PWA Manifest -->
     <link rel="manifest" href="/manifest.json">
@@ -38,62 +47,8 @@
 </head>
 <body class="bg-slate-50 text-slate-600 antialiased selection:bg-indigo-100 selection:text-indigo-700">
 
-    <header class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                
-                <a href="index.html" class="flex items-center gap-3 group">
-                    <img src="./media/Logo/Logo-White.png" alt="Logo StocksPickeur" class="h-10 w-auto filter invert group-hover:opacity-80 transition"> 
-                    <span class="font-heading font-bold text-xl text-slate-900 tracking-tight">StocksPickeur</span>
-                </a>
-
-                <div class="hidden xl:flex items-center gap-8">
-                    <nav class="flex gap-6">
-                        <a href="portfolio.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Portefeuille</a>
-                        <a href="moatpicks.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Analyses</a>
-                        <a href="resources.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Ressources</a>
-                        <a href="articles.html" class="text-sm font-bold text-indigo-600 transition relative after:absolute after:-bottom-1 after:left-0 after:w-full after:h-0.5 after:bg-indigo-600">Articles</a>
-                        <a href="formation.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">Formation</a>
-                        <a href="about.html" class="text-sm font-medium text-slate-600 hover:text-indigo-600 transition">À Propos</a>
-                    </nav>
-
-                    <div class="h-6 w-px bg-slate-200"></div>
-
-                    <a href="account.html" id="header-auth-btn" class="bg-slate-900 text-white text-sm font-bold px-5 py-2.5 rounded-full hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center gap-2 transform hover:-translate-y-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-                        </svg>
-                        Connexion
-                    </a>
-                </div>
-
-                <div class="xl:hidden flex items-center">
-                    <button id="mobile-menu-btn" class="text-slate-500 hover:text-slate-900 focus:outline-none p-2">
-                        <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <div id="mobile-menu" class="hidden xl:hidden bg-white border-b border-slate-200 shadow-xl absolute w-full z-40">
-            <nav class="flex flex-col px-4 pt-2 pb-6 space-y-3">
-                <a href="portfolio.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Portefeuille</a>
-                <a href="moatpicks.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Analyses</a>
-                <a href="resources.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Ressources</a>
-                <a href="articles.html" class="text-base font-bold text-indigo-600 bg-indigo-50 p-2 rounded-lg transition">Articles</a>
-                <a href="formation.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">Formation</a>
-                <a href="about.html" class="text-base font-medium text-slate-700 hover:text-indigo-600 hover:bg-slate-50 p-2 rounded-lg transition">À Propos</a>
-                
-                <div class="border-t border-slate-100 pt-3 mt-2">
-                    <a href="account.html" id="mobile-auth-btn" class="flex justify-center w-full bg-slate-900 text-white font-bold px-5 py-3 rounded-xl hover:bg-slate-800 transition">
-                        <span id="mobile-nav-username">Connexion Espace Membre</span>
-                    </a>
-                </div>
-            </nav>
-        </div>
-    </header>
+    <header id="site-header" class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300" data-accent="indigo"></header>
+    <script src="js/layout.js"></script>
 
     <section class="pt-32 pb-12 relative overflow-hidden">
         <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-full max-w-3xl h-64 bg-indigo-500/10 blur-[100px] rounded-full pointer-events-none"></div>
@@ -123,6 +78,8 @@
                     <input type="text" id="searchInput" placeholder="Rechercher un article..." class="block w-full pl-10 pr-3 py-2.5 border border-slate-200 rounded-xl leading-5 bg-slate-50 placeholder-slate-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out">
                 </div>
 
+                <div class="w-full md:w-auto flex flex-col md:flex-row items-center gap-3">
+                <div id="add-article-slot" class="w-full md:w-auto"></div>
                 <div class="w-full md:w-auto flex items-center gap-2">
                     <span class="text-sm font-medium text-slate-500 hidden sm:block">Trier par :</span>
                     <select id="sortSelect" class="block w-full md:w-auto pl-3 pr-10 py-2.5 text-base border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-xl bg-slate-50 hover:bg-slate-100 transition cursor-pointer text-slate-700 font-medium">
@@ -131,6 +88,7 @@
                         <option value="time-asc">Temps de lecture (court)</option>
                         <option value="time-desc">Temps de lecture (long)</option>
                     </select>
+                </div>
                 </div>
             </div>
 
@@ -350,23 +308,10 @@
 
     </main>
 
-    <footer class="bg-slate-950 py-12 border-t border-slate-900 mt-12">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <div class="flex items-center justify-center gap-3 mb-6 opacity-60 filter grayscale hover:grayscale-0 transition duration-500">
-                 <img src="./media/Logo/Logo-White.png" alt="Logo" class="h-8">
-            </div>
-            
-            <div class="max-w-4xl mx-auto text-xs text-slate-500 leading-relaxed mb-8">
-                <strong class="text-slate-400">Avertissement :</strong> Le contenu de ce site est fourni à titre informatif et éducatif uniquement. StocksPickeur partage ses opinions personnelles et ses propres investissements. Cela ne constitue en aucun cas un conseil en investissement, une recommandation d'achat ou de vente, ni une sollicitation. Investir en bourse comporte des risques, y compris la perte totale du capital investi. Faites vos propres recherches ou consultez un conseiller financier agréé avant de prendre toute décision.
-            </div>
-
-            <p class="text-slate-600 text-sm font-medium">
-                &copy; 2026 StocksPickeur. Fait avec passion en Belgique 🇧🇪
-            </p>
-        </div>
-    </footer>
+    <footer id="site-footer" class="bg-slate-950 py-12 border-t border-slate-900 mt-12"></footer>
 
     <script type="module" src="./js/auth-guard.js"></script>
+    <script type="module" src="./js/articles-admin.js"></script>
     <script>
         // Gestion du menu mobile
         const btn = document.getElementById('mobile-menu-btn');
@@ -385,54 +330,37 @@
             const grid = document.getElementById('articlesGrid');
             const noResultsMessage = document.getElementById('noResults');
             
-            // On récupère toutes les cartes d'articles pour pouvoir les manipuler
-            const articles = Array.from(grid.querySelectorAll('.article-card'));
+            // Les cartes sont relues à chaque fois : celles ajoutées depuis Firestore (js/articles-admin.js) sont incluses
+            const cards = () => Array.from(grid.querySelectorAll('.article-card'));
 
             // FONCTION DE TRI
             const sortArticles = () => {
                 const sortBy = sortSelect.value;
-                
-                articles.sort((a, b) => {
-                    if (sortBy === 'newest') {
-                        return new Date(b.dataset.date) - new Date(a.dataset.date);
-                    } else if (sortBy === 'oldest') {
-                        return new Date(a.dataset.date) - new Date(b.dataset.date);
-                    } else if (sortBy === 'time-asc') {
-                        return parseInt(a.dataset.time) - parseInt(b.dataset.time);
-                    } else if (sortBy === 'time-desc') {
-                        return parseInt(b.dataset.time) - parseInt(a.dataset.time);
-                    }
+                const list = cards();
+                list.sort((a, b) => {
+                    if (sortBy === 'oldest') return new Date(a.dataset.date) - new Date(b.dataset.date);
+                    if (sortBy === 'time-asc') return parseInt(a.dataset.time) - parseInt(b.dataset.time);
+                    if (sortBy === 'time-desc') return parseInt(b.dataset.time) - parseInt(a.dataset.time);
+                    return new Date(b.dataset.date) - new Date(a.dataset.date); // newest
                 });
-
-                // On remet les articles dans la grille dans le nouvel ordre
-                articles.forEach(article => grid.appendChild(article));
+                list.forEach(article => grid.appendChild(article));
             };
 
-            // FONCTION DE RECHERCHE
+            // FONCTION DE RECHERCHE (titre + description affichés sur la carte)
             const filterArticles = () => {
                 const term = searchInput.value.toLowerCase().trim();
                 let visibleCount = 0;
-
-                articles.forEach(article => {
-                    const title = article.dataset.title.toLowerCase();
-                    
-                    if (title.includes(term)) {
-                        article.style.display = ''; // Affiche l'article
-                        visibleCount++;
-                    } else {
-                        article.style.display = 'none'; // Cache l'article
-                    }
+                cards().forEach(article => {
+                    const text = ((article.querySelector('h2')?.textContent || '') + ' ' + (article.querySelector('p')?.textContent || '')).toLowerCase();
+                    const match = text.includes(term);
+                    article.style.display = match ? '' : 'none';
+                    if (match) visibleCount++;
                 });
-
-                // Gérer le message "Aucun résultat"
-                if (visibleCount === 0) {
-                    grid.style.display = 'none';
-                    noResultsMessage.classList.remove('hidden');
-                } else {
-                    grid.style.display = 'grid'; // Remettre la grille Tailwind
-                    noResultsMessage.classList.add('hidden');
-                }
+                grid.style.display = visibleCount === 0 ? 'none' : 'grid';
+                noResultsMessage.classList.toggle('hidden', visibleCount !== 0);
             };
+
+            window.SP_refreshArticles = () => { sortArticles(); filterArticles(); };
 
             // On écoute les événements
             sortSelect.addEventListener('change', sortArticles);
