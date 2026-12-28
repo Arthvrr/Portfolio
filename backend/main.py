@@ -83,24 +83,9 @@ def create_newsletter_content():
         )
     )
     
-    # Footer corrigé (j'ai enlevé les balises markdown qui cassaient tes liens HTML)
-    footer_html = """
-    <br><br>
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #111111;margin-top:30px;padding-top:25px;font-family:Helvetica,Arial,sans-serif;background-color:#ffffff;">
-    <tr>
-    <td align="center" style="padding:25px 15px 20px 15px;">
-    <a href="https://stockspickeur.eu" ...>
-    <img src="https://stockspickeur.eu/media/Logo/Logo-Black.png" ...>
-    </a>
-    <p style="margin:12px 0 22px 0;color:#000000;font-size:11px;font-weight:600;letter-spacing:1.5px;">StocksPickeur - Market Five</p>
-    <p style="margin:0 0 10px 0;color:#000000;font-size:11px;line-height:1.7;">Vous recevez cet email car vous êtes inscrit(e) à la newsletter.</p>
-    <p style="margin:0;color:#000000;font-size:10px;letter-spacing:0.3px;">© 2026 StocksPickeur&reg;. Tous droits réservés.</p>
-    </td>
-    </tr>
-    </table>
-    """
-    
-    html_final = response.text + footer_html
+    # Pas de footer ici : le bouton « Ajouter le Footer Pro » de send_mail.html l'ajoute
+    # (avec le lien de désinscription obligatoire).
+    html_final = response.text
     return subject, html_final
 
 def execute_brevo_send(subject: str, html_content: str):
@@ -180,12 +165,12 @@ def api_pe(symbol: str):
 
 @app.get("/api/spy")
 def api_spy():
-    """Prix actuel du SPY et cours de référence pour la performance YTD.
+    """Performance YTD du S&P 500 (indice ^GSPC, comme Google Finance).
     Source principale : Yahoo Finance (sans clé, appelé côté serveur, mis en cache 10 min).
     startOfYear = clôture du dernier jour de bourse de l'année précédente (définition standard du YTD).
     Secours si Yahoo échoue : prix Finnhub + variable Render SPY_START_OF_YEAR (facultative)."""
     def fetch_yahoo():
-        r = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/SPY",
+        r = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC",
                          params={"range": "ytd", "interval": "1d"},
                          headers={"User-Agent": "Mozilla/5.0"}, timeout=10)
         r.raise_for_status()

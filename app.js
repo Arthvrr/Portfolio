@@ -201,7 +201,7 @@ var weightOfStocks = []; //liste qui représente le poids de chaque action du Po
 var weightedAverages = [];
 
 
-var dividendData = Array(months.length).fill(0).map(() => Array(4).fill(0)); //Matrice qui représente qui pour chaque action le montant versé en dividende pour tout les mois
+var dividendData = Array(months.length).fill(0).map(() => Array(tickerOfShares.length).fill(0)); //Matrice qui représente qui pour chaque action le montant versé en dividende pour tout les mois
 
 
 var stocksDividendGrowth = [14, 0, 15, 10, 16,16, 15]; //Tableau représentant les pourcentages d'augmentation du dividende sur 5 ans des actions du portefeuille
@@ -224,6 +224,138 @@ var stocksTaxes = [3637.07, 2944.82, 2384, 2998.43, 3174.7,1616.72, 2495.34, 139
 var stocksVsNotPFTaxes = [105.73,141.47]
 
 var TransactionsAmountPerType = [27871.65, 9053.85, 19110, 110] //Achat, vente, dépôt, retrait
+
+// Mois de versement des dividendes de chaque action (même ordre que tickerOfShares)
+var dividendMonthsOfShares = [
+    ["Février","Mai","Août","Novembre"],   // ASML
+    ["Mars","Juin","Septembre","Décembre"], // GOOGL
+    ["Février","Mai","Août","Novembre"],   // MA
+    ["Mars","Juin","Septembre","Décembre"], // MSFT
+    ["Avril","Juin","Octobre","Décembre"],  // NVDA
+    ["Janvier","Avril","Juillet","Octobre"],// TSM
+    ["Mars","Juin","Septembre","Décembre"]  // V
+];
+
+// Paramètres de calcul
+var SP_settings = {
+    safetyMargin: 0.10,    // marge de sécurité appliquée au prix juste (10 %)
+    netDividendRatio: 0.85 // dividendes nets = bruts x 0,85 (retenue à la source)
+};
+
+// Année en cours (anciennes variables "temp" de main())
+var SP_current = {
+    startValue: 22579.97,     // valeur du portefeuille au 1er janvier
+    invested: 2500,           // montant investi depuis le 1er janvier
+    dividendsReceived: 99.59, // dividendes nets reçus cette année
+    buys: 3, sells: 0, deposits: 5, withdrawals: 0,
+    walletGoal: 50000,        // objectif de valeur du portefeuille
+    dividendGoal: 100         // objectif de dividendes nets de l'année
+};
+
+
+// ===================================================================================
+// DONNÉES DU PORTEFEUILLE DANS FIRESTORE (document portfolio/main)
+// Les valeurs ci-dessus servent de secours si Firestore est indisponible,
+// et de point de départ pour créer le document la première fois.
+// ===================================================================================
+
+function exportPortfolioData() {
+    const oldStocksTaxes = stocksTaxes.length > tickerOfShares.length ? stocksTaxes[stocksTaxes.length - 1] : 0;
+    return JSON.parse(JSON.stringify({
+        totalInvested: totalInvested,
+        cash: CashOnHand,
+        current: SP_current,
+        settings: SP_settings,
+        positions: tickerOfShares.map((t, i) => ({
+            ticker: t,
+            shares: numberOfShares[i],
+            pru: pruOfShares[i],
+            dividendPerShare: dividendPerShares[i],
+            dividendGrowth5y: stocksDividendGrowth[i],
+            peMedian10y: tenyearsPERatio[i],
+            gurufocusPrice: gurufocusPrice[i],
+            tipranksPrice: tipsrankPrice[i],
+            targetPrice: targetPrices[i],
+            usaSalesPct: USASalesPercentage[i],
+            score: stocksScore[i],
+            cotation: stocksCotation[i],
+            dividendMonths: dividendMonthsOfShares[i],
+            taxes: stocksTaxes[i]
+        })),
+        history: {
+            years: years,
+            returnEuro: annualReturnEuro,
+            returnPercent: annualReturnPercent,
+            dividendsReceived: annualDividendReceived,
+            invested: annualInvested,
+            walletEndYear: walletEndYear,
+            sp500ReturnPercent: annualMarketReturnPercent,
+            transactions: transactionsperYear,
+            buys: buysPerYear,
+            sells: sellsPerYear,
+            deposits: depositsPerYear,
+            withdrawals: withdrawalsPerYear
+        },
+        fees: {
+            tob: TOBTax,
+            degiro: DegiroTax,
+            other: otherTax,
+            oldStocksTaxes: oldStocksTaxes,
+            stocksVsNotPF: stocksVsNotPFTaxes,
+            transactionAmountsPerType: TransactionsAmountPerType
+        }
+    }));
+}
+
+function applyPortfolioData(d) {
+    totalInvested = Number(d.totalInvested);
+    CashOnHand = Number(d.cash);
+    totalInvestedCell.textContent = totalInvested;
+    cashCell.textContent = CashOnHand.toFixed(2);
+    Object.assign(SP_current, d.current || {});
+    Object.assign(SP_settings, d.settings || {});
+
+    const p = d.positions || [];
+    tickerOfShares = p.map(x => x.ticker);
+    numberOfShares = p.map(x => Number(x.shares));
+    pruOfShares = p.map(x => Number(x.pru));
+    dividendPerShares = p.map(x => Number(x.dividendPerShare));
+    stocksDividendGrowth = p.map(x => Number(x.dividendGrowth5y));
+    tenyearsPERatio = p.map(x => Number(x.peMedian10y));
+    gurufocusPrice = p.map(x => Number(x.gurufocusPrice));
+    tipsrankPrice = p.map(x => Number(x.tipranksPrice));
+    targetPrices = p.map(x => Number(x.targetPrice));
+    USASalesPercentage = p.map(x => Number(x.usaSalesPct));
+    stocksScore = p.map(x => Number(x.score));
+    stocksCotation = p.map(x => (x.cotation || []).map(Number));
+    dividendMonthsOfShares = p.map((x, i) => x.dividendMonths || dividendMonthsOfShares[i] || []);
+    dividendData = Array(months.length).fill(0).map(() => Array(p.length).fill(0));
+    // Les graphiques par action utilisent ASMLCotation, MSFTCotation, etc.
+    p.forEach((x, i) => { window[x.ticker + 'Cotation'] = stocksCotation[i]; });
+
+    const f = d.fees || {};
+    stocksTaxes = p.map(x => Number(x.taxes || 0)).concat([Number(f.oldStocksTaxes || 0)]);
+    TOBTax = Number(f.tob); DegiroTax = Number(f.degiro); otherTax = Number(f.other);
+    if (f.stocksVsNotPF) stocksVsNotPFTaxes = f.stocksVsNotPF.map(Number);
+    if (f.transactionAmountsPerType) TransactionsAmountPerType = f.transactionAmountsPerType.map(Number);
+
+    const h = d.history || {};
+    if (h.years) years = h.years.map(Number);
+    if (h.returnEuro) annualReturnEuro = h.returnEuro.map(Number);
+    if (h.returnPercent) annualReturnPercent = h.returnPercent.map(Number);
+    if (h.dividendsReceived) annualDividendReceived = h.dividendsReceived.map(Number);
+    if (h.invested) annualInvested = h.invested.map(Number);
+    if (h.walletEndYear) walletEndYear = h.walletEndYear.map(Number);
+    if (h.sp500ReturnPercent) annualMarketReturnPercent = h.sp500ReturnPercent.map(Number);
+    if (h.transactions) transactionsperYear = h.transactions.map(Number);
+    if (h.buys) buysPerYear = h.buys.map(Number);
+    if (h.sells) sellsPerYear = h.sells.map(Number);
+    if (h.deposits) depositsPerYear = h.deposits.map(Number);
+    if (h.withdrawals) withdrawalsPerYear = h.withdrawals.map(Number);
+}
+
+// Copie des valeurs codées en dur, prise avant que main() ne les modifie.
+var SP_DEFAULT_DATA = exportPortfolioData();
 
 
 //FONCTIONS 
@@ -387,54 +519,21 @@ function calculateYieldOfShares() {
 
 // fonction pour calculer le montant en dividende brut par mois reçus
 function calculateDividendPerMonth() {
-    var monthASML = ["Février","Mai","Août","Novembre"];
-    var monthGOOGL = ["Mars","Juin","Septembre","Décembre"];
-    var monthMA = ["Février","Mai","Août","Novembre"];
-    var monthMSFT = ["Mars","Juin","Septembre","Décembre"];
-    var monthNVDA = ["Avril","Juin","Octobre","Décembre"];
-    var monthTSM = ["Janvier","Avril","Juillet","Octobre"];
-    var monthV = ["Mars","Juin","Septembre","Décembre"];
-
+    // Les mois de versement de chaque action sont dans dividendMonthsOfShares (modifiables dans le panneau admin)
     for (let i = 0; i < months.length; i++) {
-        var currentMonth = months[i];
-
-        // Initialiser le dividende pour ce mois
         var monthlyDividend = 0;
-
-        // Vérifie pour chaque entreprise si le mois actuel correspond à un mois de paiement de dividende
-        if (monthASML.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[0] / 4;
+        for (let j = 0; j < tickerOfShares.length; j++) {
+            const paid = dividendMonthsOfShares[j] || [];
+            if (paid.includes(months[i])) monthlyDividend += totalDividendPerShares[j] / paid.length;
         }
-        if (monthGOOGL.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[1] / 4;
-        }
-        if (monthMA.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[2] / 4;
-        }
-        if (monthMSFT.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[3] / 4;
-        }
-        if (monthNVDA.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[4] / 4;
-        }
-        if (monthTSM.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[5] / 4;
-        }
-        if (monthV.includes(currentMonth)) {
-            monthlyDividend += totalDividendPerShares[6] / 4;
-        }
-        toAdd = Number(monthlyDividend.toFixed(2));
-        // Stocker le dividende total pour ce mois
-        dividendPerMonth.push(toAdd);
+        dividendPerMonth.push(Number(monthlyDividend.toFixed(2)));
     }
 }
-
-//fonction pour calculer le montant en dividende net par mois reçu
 function calculateNetDividendPerMonth() {
 
     //var dividendPerMonthNet = [];
 
-    var ratio = 0.85;
+    var ratio = SP_settings.netDividendRatio; // part nette après retenues à la source
 
     for (let i = 0; i < dividendPerMonth.length; i++) {
         var netDividend = dividendPerMonth[i] * ratio;
@@ -444,25 +543,11 @@ function calculateNetDividendPerMonth() {
 }
 
 function calculateStackedDividendPerMonth() {
-    var monthASML = ["Février","Mai","Août","Novembre"];
-    var monthGOOGL = ["Mars","Juin","Septembre","Décembre"];
-    var monthMA = ["Février", "Mai", "Août", "Novembre"];
-    var monthMSFT = ["Mars", "Juin", "Septembre", "Décembre"];
-    var monthNVDA = ["Avril","Juin","Octobre","Décembre"];
-    var monthTSM = ["Janvier","Avril","Juillet","Octobre"];
-    var monthV = ["Mars", "Juin", "Septembre", "Décembre"];
-
     for (let i = 0; i < months.length; i++) {
-        var currentMonth = months[i];
-
-        // Stocker les dividendes dans la matrice pour chaque action
-        dividendData[i][0] = monthASML.includes(currentMonth) ? Number((totalDividendPerShares[0]/4).toFixed(2)) : 0;
-        dividendData[i][1] = monthGOOGL.includes(currentMonth) ? Number((totalDividendPerShares[1]/4).toFixed(2)) : 0;
-        dividendData[i][2] = monthMA.includes(currentMonth) ? Number((totalDividendPerShares[2]/4).toFixed(2)) : 0;
-        dividendData[i][3] = monthMSFT.includes(currentMonth) ? Number((totalDividendPerShares[3]/4).toFixed(2)) : 0;
-        dividendData[i][4] = monthNVDA.includes(currentMonth) ? Number((totalDividendPerShares[4]/4).toFixed(2)) : 0;
-        dividendData[i][5] = monthTSM.includes(currentMonth) ? Number((totalDividendPerShares[5]/4).toFixed(2)) : 0;
-        dividendData[i][6] = monthV.includes(currentMonth) ? Number((totalDividendPerShares[6]/4).toFixed(2)) : 0;
+        for (let j = 0; j < tickerOfShares.length; j++) {
+            const paid = dividendMonthsOfShares[j] || [];
+            dividendData[i][j] = paid.includes(months[i]) ? Number((totalDividendPerShares[j] / paid.length).toFixed(2)) : 0;
+        }
     }
     return dividendData;
 }
@@ -3374,16 +3459,16 @@ async function main() {
 
     calculateStackedDividendPerMonth();
 
-    calculateFairPrice(0.10);
+    calculateFairPrice(SP_settings.safetyMargin);
     calculateValuationScore();
 
 
-    // PERF ANNÉE EN COURS
-    var tempStartYear = 22579.97;
-    var tempInvested = 2500;
+    // PERF ANNÉE EN COURS (valeurs modifiables depuis le panneau admin, voir SP_current)
+    var tempStartYear = SP_current.startValue;
+    var tempInvested = SP_current.invested;
     tempReturnEuro = parseFloat((totalWallet - (tempInvested + tempStartYear)).toFixed(2));
     tempReturnPercent = parseFloat(((tempReturnEuro / (tempInvested + tempStartYear)) * 100).toFixed(2));
-    var tempDividendReceived = 99.59;
+    var tempDividendReceived = SP_current.dividendsReceived;
 
     annualReturnEuro.push(tempReturnEuro);
     annualReturnPercent.push(tempReturnPercent);
@@ -3396,10 +3481,10 @@ async function main() {
     var totalDividendReceived = ((annualDividendReceived.reduce((acc, val) => acc + val, 0))).toFixed(2); //somme de la liste annualDividendReceived
     totalGainWithoutDividend = (diffEuro - totalDividendReceived).toFixed(2); //le gain total en plus-value = gain total - dividendes nets reçus
 
-    var tempBuys = 3;
-    var tempSells = 0;
-    var tempDeposits = 5;
-    var tempWithdrawals = 0;
+    var tempBuys = SP_current.buys;
+    var tempSells = SP_current.sells;
+    var tempDeposits = SP_current.deposits;
+    var tempWithdrawals = SP_current.withdrawals;
     var tempTransactions = (tempBuys+tempSells+tempDeposits+tempWithdrawals);
 
     buysPerYear.push(tempBuys);
@@ -3435,8 +3520,8 @@ async function main() {
 
 
     //REMPLIR BARRES DE PROGRESSION
-    fillFirstProgressBar(totalWallet, 50000);
-    fillSecondProgressBar(tempDividendReceived, 100);
+    fillFirstProgressBar(totalWallet, SP_current.walletGoal);
+    fillSecondProgressBar(tempDividendReceived, SP_current.dividendGoal);
 
 
     //DESSINER GRAPHES
@@ -3486,4 +3571,16 @@ async function main() {
 
 }
 
-main();
+// Lancement : js/portfolio-data.js charge Firestore puis appelle SP_runPortfolio().
+let SP_started = false;
+window.SP_runPortfolio = function (data) {
+    if (SP_started) return;
+    SP_started = true;
+    if (data) {
+        try { applyPortfolioData(data); }
+        catch (e) { console.error('Données Firestore invalides, valeurs par défaut utilisées :', e); }
+    }
+    main();
+};
+// Secours : si le module Firestore ne répond pas en 8 s, on affiche les valeurs par défaut.
+setTimeout(() => window.SP_runPortfolio(null), 8000);
