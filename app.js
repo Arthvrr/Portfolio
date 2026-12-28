@@ -443,16 +443,14 @@ async function getPERatio(symbol, index) {
 
 // Obtenir le P/E ratio de toutes les actions
 async function getAllPERatios() {
-    for (let i = 0; i < tickerOfShares.length; i++) {
-        await getPERatio(tickerOfShares[i], i);
-    }
+    // Requêtes en parallèle (avant : l'une après l'autre)
+    await Promise.all(tickerOfShares.map((t, i) => getPERatio(t, i)));
 }
 
 // Obtenir le prix de toutes les actions
 async function getAllStockPrices() {
-    for (let i = 0; i < tickerOfShares.length; i++) {
-        await getStockPrice(tickerOfShares[i], i);
-    }
+    // Requêtes en parallèle (avant : l'une après l'autre)
+    await Promise.all(tickerOfShares.map((t, i) => getStockPrice(t, i)));
 
     // Appel de la fonction pour calculer le coût total de chaque action
     calculateTotalCostOfShares();
@@ -3398,9 +3396,8 @@ function fillSecondProgressBar(current, goal) {
 // Appel de la fonction pour récupérer les prix de toutes les actions
 async function main() {
 
-    await getAllStockPrices();
-    const exchangeRate = await getExchangeRate();
-    await getAllPERatios();
+    // Cours, taux de change, PER et S&P 500 sont chargés en même temps
+    const [, exchangeRate] = await Promise.all([getAllStockPrices(), getExchangeRate(), getAllPERatios(), getSPYPrices()]);
 
     const currentPrice = await getCurrentSPYPrice("SPY");
     //console.log("Current SPY price:", currentPrice);

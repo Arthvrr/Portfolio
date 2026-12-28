@@ -11,6 +11,9 @@ const PORTFOLIO_REF = doc(db, "portfolio", "main");
 
 setupPrivacy();
 
+// Réveille le backend Render tout de suite, pendant que Firebase vérifie la connexion
+fetch('https://stockspickeur-api.onrender.com/', { mode: 'no-cors' }).catch(() => {});
+
 let loaded = false;
 onAuthStateChanged(auth, async (user) => {
     if (!user || loaded) return;
@@ -148,7 +151,21 @@ function fieldsGrid(fields, source, store, cols = "md:grid-cols-5") {
     return grid;
 }
 
+// Le bouton est créé tout de suite, mais le panneau (plus de 1 000 champs) n'est construit
+// qu'au premier clic : sinon il ralentit fortement le chargement de la page.
 function setupEditor(existing, transactions = []) {
+    const openBtn = el("button", { type: "button",
+        text: existing ? "✏️ Modifier le portefeuille" : "☁️ Créer les données dans Firestore",
+        class: "fixed bottom-6 right-6 z-50 bg-indigo-600 text-white font-bold px-5 py-3 rounded-full shadow-lg hover:bg-indigo-500" });
+    document.body.appendChild(openBtn);
+    let overlay = null;
+    openBtn.addEventListener("click", () => {
+        if (!overlay) overlay = buildEditor(existing, transactions);
+        overlay.classList.remove("hidden");
+    });
+}
+
+function buildEditor(existing, transactions) {
     const defaults = window.SP_DEFAULT_DATA;
     const data = JSON.parse(JSON.stringify(existing || defaults));
     // Champs ajoutés après la création du document : on complète avec les valeurs par défaut
@@ -168,10 +185,6 @@ function setupEditor(existing, transactions = []) {
         data.current.year = (history.years || [])[nbYears] ?? new Date().getFullYear();
     }
 
-    const openBtn = el("button", { type: "button",
-        text: existing ? "✏️ Modifier le portefeuille" : "☁️ Créer les données dans Firestore",
-        class: "fixed bottom-6 right-6 z-50 bg-indigo-600 text-white font-bold px-5 py-3 rounded-full shadow-lg hover:bg-indigo-500" });
-    document.body.appendChild(openBtn);
 
     const overlay = el("div", { id: "sp-editor", class: "fixed inset-0 z-50 bg-slate-900/60 hidden overflow-y-auto p-4" });
     const panel = el("div", { class: "max-w-6xl mx-auto bg-white rounded-2xl p-6 space-y-4 my-8" });
@@ -308,7 +321,6 @@ function setupEditor(existing, transactions = []) {
         class: "bg-slate-100 text-slate-700 font-bold px-5 py-2.5 rounded-lg hover:bg-slate-200" });
     panel.append(el("div", { class: "flex items-center gap-3 sticky bottom-0 bg-white py-3" }, [saveBtn, cancelBtn, status]));
 
-    openBtn.addEventListener("click", () => overlay.classList.remove("hidden"));
     cancelBtn.addEventListener("click", () => overlay.classList.add("hidden"));
 
     saveBtn.addEventListener("click", async () => {
@@ -385,4 +397,5 @@ function setupEditor(existing, transactions = []) {
             saveBtn.disabled = false;
         }
     });
+    return overlay;
 }
