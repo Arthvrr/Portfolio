@@ -146,10 +146,11 @@ def api_quote(symbol: str):
         r = requests.get("https://finnhub.io/api/v1/quote",
                          params={"symbol": symbol, "token": FINNHUB_API_KEY}, timeout=10)
         r.raise_for_status()
-        price = r.json().get("c")
+        q = r.json()
+        price = q.get("c")
         if not price:
             raise HTTPException(status_code=502, detail=f"Prix indisponible pour {symbol}")
-        return {"symbol": symbol, "price": price}
+        return {"symbol": symbol, "price": price, "changePct": q.get("dp")}
     return cached(f"quote:{symbol}", 60, fetch)
 
 @app.get("/api/pe")

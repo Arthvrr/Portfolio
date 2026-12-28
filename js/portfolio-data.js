@@ -4,9 +4,12 @@
 // La vraie protection est la règle Firestore : seul l'UID admin peut écrire portfolio/*.
 
 import { auth, db, doc, getDoc, setDoc, onAuthStateChanged } from './firebase-config.js';
+import { renderJournal, renderWatchlist, setupPrivacy, loadSeedTransactions, sortTransactions, setupPositionFiches, TX_TYPES } from './portfolio-extras.js';
 
 const ADMIN_UID = "Kb06OilqAFbpB0gPWAWaWaDaWlf1";
 const PORTFOLIO_REF = doc(db, "portfolio", "main");
+
+setupPrivacy();
 
 let loaded = false;
 onAuthStateChanged(auth, async (user) => {
@@ -20,7 +23,16 @@ onAuthStateChanged(auth, async (user) => {
         console.error("Lecture du portefeuille impossible, valeurs par défaut utilisées :", e);
     }
     window.SP_runPortfolio(data);
-    if (user.uid === ADMIN_UID) setupEditor(data);
+    const lu = document.getElementById("last-update");
+    if (lu && data && data.updatedAt) {
+        lu.textContent = new Date(data.updatedAt).toLocaleDateString("fr-BE", { day: "numeric", month: "long", year: "numeric" });
+    }
+    // Journal : Firestore si déjà enregistré, sinon import initial du Google Sheet
+    const transactions = Array.isArray(data?.transactions) ? data.transactions : await loadSeedTransactions();
+    renderJournal(transactions);
+    setupPositionFiches(transactions);
+    renderWatchlist(Array.isArray(data?.watchlist) ? data.watchlist : []);
+    if (user.uid === ADMIN_UID) setupEditor(data, transactions);
 });
 
 // ---------------------------------------------------------------------------------
@@ -34,7 +46,7 @@ const POSITION_TABLES = [
     ["Positions et dividendes", [
         ["shares", "Quantité"], ["pru", "PRU $"], ["dividendPerShare", "Dividende/an par action $"],
         ["dividendGrowth5y", "Croissance div. 5 ans %"], ["dividendMonths", "Mois de versement", "months"],
-        ["taxes", "Frais payés €"]
+        ["taxes", "Volume échangé historique €"]
     ]],
     ["Valorisation", [
         ["gurufocusPrice", "Prix GuruFocus $"], ["tipranksPrice", "Prix TipRanks $"],
@@ -63,8 +75,8 @@ const HISTORY_FIELDS = [
 
 const FEE_FIELDS = [
     ["tob", "TOB €"], ["degiro", "Frais Degiro €"], ["other", "Autres frais €"],
-    ["oldStocksTaxes", "Frais anciennes actions €"],
-    ["stocksVsNotPF.0", "Frais actions actuelles €"], ["stocksVsNotPF.1", "Frais anciennes positions €"],
+    ["oldStocksTaxes", "Volume échangé anciennes lignes €"],
+    ["stocksVsNotPF.0", "Frais positions actuelles €"], ["stocksVsNotPF.1", "Frais anciennes lignes €"],
     ["transactionAmountsPerType.0", "Montant achats €"], ["transactionAmountsPerType.1", "Montant ventes €"],
     ["transactionAmountsPerType.2", "Montant dépôts €"], ["transactionAmountsPerType.3", "Montant retraits €"]
 ];
@@ -136,8 +148,19 @@ function fieldsGrid(fields, source, store, cols = "md:grid-cols-5") {
     return grid;
 }
 
-function setupEditor(existing) {
-    const data = JSON.parse(JSON.stringify(existing || window.SP_DEFAULT_DATA));
+function setupEditor(existing, transactions = []) {
+    const defaults = window.SP_DEFAULT_DATA;
+    const data = JSON.parse(JSON.stringify(existing || defaults));
+    // Champs ajoutés après la création du document : on complète avec les valeurs par défaut
+    data.current = { ...defaults.current, ...(data.current || {}) };
+    data.settings = { ...defaults.settings, ...(data.settings || {}) };
+    data.fees = { ...defaults.fees, ...(data.fees || {}) };
+    data.positions = (data.positions || []).map(pos => {
+        const def = defaults.positions.find(d => d.ticker === pos.ticker) || {};
+        const merged = { ...def, ...pos };
+        if (!Array.isArray(merged.dividendMonths) || merged.dividendMonths.length === 0) merged.dividendMonths = def.dividendMonths || [];
+        return merged;
+    });
     const history = data.history || {};
     const nbYears = (history.returnEuro || []).length;
     // years contient les années passées + l'année en cours en dernier
@@ -150,7 +173,7 @@ function setupEditor(existing) {
         class: "fixed bottom-6 right-6 z-50 bg-indigo-600 text-white font-bold px-5 py-3 rounded-full shadow-lg hover:bg-indigo-500" });
     document.body.appendChild(openBtn);
 
-    const overlay = el("div", { class: "fixed inset-0 z-50 bg-slate-900/60 hidden overflow-y-auto p-4" });
+    const overlay = el("div", { id: "sp-editor", class: "fixed inset-0 z-50 bg-slate-900/60 hidden overflow-y-auto p-4" });
     const panel = el("div", { class: "max-w-6xl mx-auto bg-white rounded-2xl p-6 space-y-4 my-8" });
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
@@ -216,6 +239,63 @@ function setupEditor(existing) {
     panel.append(section("Historique annuel", el("div", { class: "overflow-x-auto space-y-2" }, [histTable, addYearBtn]),
         "Années terminées uniquement. L'année en cours est calculée automatiquement à partir du bloc « Année en cours »."));
 
+    // Watchlist
+    const wlBody = el("tbody");
+    const wlTable = el("table", { class: "w-full text-sm" }, [
+        el("thead", {}, [el("tr", {}, ["Ticker", "Prix cible $", "Score /30", "Note (facultatif)", ""].map(h =>
+            el("th", { class: "text-left p-1 text-xs font-semibold text-slate-600", text: h })))]),
+        wlBody
+    ]);
+    function addWatchRow(w = {}) {
+        const row = el("tr");
+        [[w.ticker, "min-w-[90px] uppercase"], [w.targetPrice, "min-w-[90px]"], [w.score, "min-w-[70px]"], [w.note, "min-w-[220px]"]]
+            .forEach(([v, cls]) => row.appendChild(el("td", { class: "p-1" }, [input(v, cls)])));
+        const del = el("button", { type: "button", text: "✕", title: "Retirer de la watchlist", class: "text-red-500 font-bold px-2" });
+        del.addEventListener("click", () => row.remove());
+        row.appendChild(el("td", {}, [del]));
+        wlBody.appendChild(row);
+    }
+    (data.watchlist || []).forEach(addWatchRow);
+    const addWatchBtn = el("button", { type: "button", text: "+ Ajouter une action", class: "text-indigo-600 font-semibold text-sm" });
+    addWatchBtn.addEventListener("click", () => addWatchRow());
+    panel.append(section("Watchlist", el("div", { class: "overflow-x-auto space-y-2" }, [wlTable, addWatchBtn]),
+        "Ticker américain tel qu'utilisé par Finnhub (ex. COST, ADBE, SPGI). Le prix en direct est récupéré automatiquement."));
+
+    // Journal des mouvements
+    const txBody = el("tbody");
+    const TX_HEAD = ["Date", "Heure", "Type", "Qté", "Produit", "Montant €", "TOB €", "Degiro €", "Autres €", ""];
+    const txTable = el("table", { class: "w-full text-sm" }, [
+        el("thead", {}, [el("tr", {}, TX_HEAD.map(h => el("th", { class: "text-left p-1 text-xs font-semibold text-slate-600", text: h })))]),
+        txBody
+    ]);
+    function addTxRow(t = {}, atTop = false) {
+        const row = el("tr", { class: "border-b border-slate-100" });
+        const date = input(t.date, "min-w-[140px]"); date.type = "date";
+        const time = input(t.time, "min-w-[95px]"); time.type = "time";
+        const type = el("select", { class: "border border-slate-300 rounded-lg px-2 py-1 text-sm" });
+        TX_TYPES.forEach(x => { const o = el("option", { text: x }); o.value = x; type.appendChild(o); });
+        type.value = TX_TYPES.includes(t.type) ? t.type : "Achat";
+        const cells = [date, time, type, input(t.qty, "min-w-[60px]"), input(t.product, "min-w-[200px]"),
+            input(t.amount, "min-w-[90px]"), input(t.tob ?? 0, "min-w-[60px]"), input(t.degiro ?? 0, "min-w-[60px]"), input(t.other ?? 0, "min-w-[60px]")];
+        cells.forEach(c => row.appendChild(el("td", { class: "p-1" }, [c])));
+        const del = el("button", { type: "button", text: "✕", title: "Supprimer ce mouvement", class: "text-red-500 font-bold px-2" });
+        del.addEventListener("click", () => row.remove());
+        row.appendChild(el("td", {}, [del]));
+        if (atTop) txBody.prepend(row); else txBody.appendChild(row);
+        return row;
+    }
+    sortTransactions(transactions).forEach(t => addTxRow(t));
+    const addTxBtn = el("button", { type: "button", text: "+ Ajouter une transaction", class: "text-indigo-600 font-semibold text-sm" });
+    addTxBtn.addEventListener("click", () => {
+        const today = new Date().toISOString().slice(0, 10);
+        addTxRow({ date: today }, true).querySelector("input").focus();
+    });
+    const txSection = section(`Journal des mouvements (${transactions.length})`,
+        el("div", { class: "space-y-2" }, [addTxBtn, el("div", { class: "overflow-x-auto max-h-[480px] overflow-y-auto" }, [txTable])]),
+        "Montant toujours positif : le type indique le sens. Dépôt ou retrait : laisse la quantité vide. Le produit doit être écrit pareil à chaque fois pour une même action (ex. « Microsoft Corp »).");
+    txSection.removeAttribute("open");
+    panel.append(txSection);
+
     // Frais et paramètres
     panel.append(section("Frais et transactions", fieldsGrid(FEE_FIELDS, data.fees || {}, fees)));
     panel.append(section("Paramètres de calcul", fieldsGrid(SETTINGS_FIELDS, data.settings || {}, settings, "md:grid-cols-2")));
@@ -261,6 +341,38 @@ function setupEditor(existing) {
             });
             // years = années terminées + année en cours (utilisé pour les axes des graphiques)
             out.history.years.push(out.current.year);
+
+            out.watchlist = [...wlBody.querySelectorAll("tr")].map(row => {
+                const [t, target, score, note] = [...row.querySelectorAll("input")].map(i => i.value.trim());
+                const ticker = t.toUpperCase();
+                if (!/^[A-Z0-9.\-]{1,10}$/.test(ticker)) throw new Error(`Watchlist : ticker invalide « ${t} »`);
+                return {
+                    ticker,
+                    targetPrice: toNumber(target, `Watchlist ${ticker} – prix cible`),
+                    score: score === "" ? null : toNumber(score, `Watchlist ${ticker} – score`),
+                    note
+                };
+            });
+
+            out.transactions = [...txBody.querySelectorAll("tr")].map((row, i) => {
+                const [date, time, qty, product, amount, tob, degiro, other] = [...row.querySelectorAll("input")].map(x => x.value.trim());
+                const type = row.querySelector("select").value;
+                const where = `Mouvement ${date || "#" + (i + 1)}`;
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error(`${where} : date manquante`);
+                if (!TX_TYPES.includes(type)) throw new Error(`${where} : type inconnu`);
+                const isCash = type === "Dépôt" || type === "Retrait";
+                if (!isCash && !product) throw new Error(`${where} : indique le produit`);
+                return {
+                    date, time, type,
+                    qty: qty === "" ? null : toNumber(qty, `${where} – quantité`),
+                    product: isCash ? (product || "Liquidités") : product,
+                    amount: Math.abs(toNumber(amount, `${where} – montant`)),
+                    tob: tob === "" ? 0 : toNumber(tob, `${where} – TOB`),
+                    degiro: degiro === "" ? 0 : toNumber(degiro, `${where} – frais Degiro`),
+                    other: other === "" ? 0 : toNumber(other, `${where} – autres frais`)
+                };
+            });
+            out.transactions = sortTransactions(out.transactions).reverse(); // ordre chronologique
 
             await setDoc(PORTFOLIO_REF, out);
             status.className = "text-sm text-emerald-600 font-semibold";

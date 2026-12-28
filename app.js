@@ -81,46 +81,42 @@ document.addEventListener("DOMContentLoaded", function() {
 
 //CHANGER COULEUR BACKGROUND SI POSITIF/NÉGATIF
 function changeBackgroundColor(diffEuro,diffPercent){
-    const returnEuroCell = document.getElementById('return-euro');
-    const returnPercentCell = document.getElementById('return-percent');
-
-    diffEuro = parseFloat(diffEuro);
-    diffPercent = parseFloat(diffPercent);
-
-    if (diffEuro > 0){
-        returnEuroCell.style.backgroundColor = 'rgba(0, 99, 27,0.5)';
-    } 
-    else if (diffEuro < 0) {
-        returnEuroCell.style.backgroundColor = 'rgba(255, 99, 132, 0.5)';
-    }
-    else {
-        returnEuroCell.style.backgroundColor = '';
-    }
-
-    if (diffPercent > 0){
-        returnPercentCell.style.backgroundColor = 'rgba(0, 99, 27,0.5)';
-    } 
-    else if (diffEuro < 0) {
-        returnPercentCell.style.backgroundColor = 'rgba(255, 99, 132, 0.5)';
-    }
-    else {
-        returnPercentCell.style.backgroundColor = '';
-    }
+    // Couleur du gain total et de la performance (vert / rouge), via les classes du dashboard
+    const tone = (el, v) => {
+        if (!el) return;
+        el.classList.remove('is-up', 'is-down');
+        if (parseFloat(v) > 0) el.classList.add('is-up');
+        else if (parseFloat(v) < 0) el.classList.add('is-down');
+    };
+    tone(document.getElementById('return-euro'), diffEuro);
+    tone(document.getElementById('return-percent'), diffPercent);
 }
 
 
 
 
 
+// Formatage des montants affichés (ex. 28 795,07 €)
+function fmtEUR(v) {
+    return Number(v).toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
+function fmtNum(v) {
+    return Number(v).toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPct(v, signed = false) {
+    const n = Number(v);
+    return (signed && n > 0 ? '+' : '') + n.toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+}
+
 //TOUTES LES VARIABLES UTILISÉES
 
 var totalInvested = 19000; // montant total investi
 var totalInvestedCell = document.getElementById("invested");
-totalInvestedCell.textContent = totalInvested;
+totalInvestedCell.textContent = fmtEUR(totalInvested);
 
 var CashOnHand = 148.16; // cash disponible
 var cashCell = document.getElementById("cash");
-cashCell.textContent = CashOnHand.toFixed(2);
+cashCell.textContent = fmtEUR(CashOnHand);
 
 var tickerOfShares = ["ASML", "GOOGL","MA", "MSFT","NVDA","TSM", "V"]; // tickers
 var numberOfShares = [6, 20, 6, 9, 20,4, 10]; // nombres d'actions
@@ -310,8 +306,8 @@ function exportPortfolioData() {
 function applyPortfolioData(d) {
     totalInvested = Number(d.totalInvested);
     CashOnHand = Number(d.cash);
-    totalInvestedCell.textContent = totalInvested;
-    cashCell.textContent = CashOnHand.toFixed(2);
+    totalInvestedCell.textContent = fmtEUR(totalInvested);
+    cashCell.textContent = fmtEUR(CashOnHand);
     Object.assign(SP_current, d.current || {});
     Object.assign(SP_settings, d.settings || {});
 
@@ -328,7 +324,7 @@ function applyPortfolioData(d) {
     USASalesPercentage = p.map(x => Number(x.usaSalesPct));
     stocksScore = p.map(x => Number(x.score));
     stocksCotation = p.map(x => (x.cotation || []).map(Number));
-    dividendMonthsOfShares = p.map((x, i) => x.dividendMonths || dividendMonthsOfShares[i] || []);
+    dividendMonthsOfShares = p.map((x, i) => (x.dividendMonths && x.dividendMonths.length) ? x.dividendMonths : (dividendMonthsOfShares[i] || []));
     dividendData = Array(months.length).fill(0).map(() => Array(p.length).fill(0));
     // Les graphiques par action utilisent ASMLCotation, MSFTCotation, etc.
     p.forEach((x, i) => { window[x.ticker + 'Cotation'] = stocksCotation[i]; });
@@ -564,7 +560,7 @@ function fillStockPrices() {
         // Vérifier si l'index est valide dans le tableau stockPrices
         if (index < stocksPrice.length) {
             // Mettre à jour le contenu de la cellule avec le prix correspondant
-            cell.textContent = (stocksPrice[index]).toFixed(2);
+            cell.textContent = fmtNum(stocksPrice[index]);
         } else {
             // Afficher un message d'erreur si l'index est en dehors des limites du tableau
             console.error('Index out of range for stock prices array.');
@@ -582,7 +578,7 @@ function fillAveragePrices() {
         // Vérifier si l'index est valide dans le tableau stockPrices
         if (index < stocksPrice.length) {
             // Mettre à jour le contenu de la cellule avec le prix correspondant
-            cell.textContent = (pruOfShares[index]).toFixed(2);
+            cell.textContent = fmtNum(pruOfShares[index]);
         } else {
             // Afficher un message d'erreur si l'index est en dehors des limites du tableau
             console.error('Index out of range for stock prices array.');
@@ -619,7 +615,7 @@ function fillValueOfStocks(stockPrices,exchangeRate) {
         if (index < stocksPrice.length) {
             // Mettre à jour le contenu de la cellule avec le prix correspondant
             toAdd = Number((valueOfStocks[index] * exchangeRate).toFixed(2));
-            cell.textContent = toAdd;
+            cell.textContent = fmtEUR(toAdd);
             finalValueOfStocks.push(toAdd);
         } else {
             // Afficher un message d'erreur si l'index est en dehors des limites du tableau
@@ -638,16 +634,11 @@ function fillReturnInEuros(diffListEuro) {
         // Vérifier si l'index est valide dans le tableau stockPrices
         if (index < stocksPrice.length) {
             // Mettre à jour le contenu de la cellule avec le prix correspondant
-            cell.textContent = diffListEuro[index];
-
             const diffEuro = parseFloat(diffListEuro[index]);
-            if (diffEuro > 0) {
-                cell.style.color = 'green'; // Vert
-            } else if (diffEuro < 0) {
-                cell.style.color = 'red'; // Rouge
-            } else {
-                cell.style.color = ''; // Couleur par défaut (généralement noire)
-            }
+            cell.textContent = (diffEuro > 0 ? '+' : '') + fmtEUR(diffEuro);
+            cell.classList.remove('is-up', 'is-down');
+            if (diffEuro > 0) cell.classList.add('is-up');
+            else if (diffEuro < 0) cell.classList.add('is-down');
 
 
         } else {
@@ -667,17 +658,11 @@ function fillReturnInPercent(diffPercentList) {
         // Vérifier si l'index est valide dans le tableau stockPrices
         if (index < stocksPrice.length) {
             // Mettre à jour le contenu de la cellule avec le prix correspondant
-            cell.textContent = diffPercentList[index];
-
-            // Changer la couleur du texte en fonction de la valeur
             const diffPercent = parseFloat(diffPercentList[index]);
-            if (diffPercent > 0) {
-                cell.style.color = 'green'; // Vert
-            } else if (diffPercent < 0) {
-                cell.style.color = 'red'; // Rouge
-            } else {
-                cell.style.color = ''; // Couleur par défaut (généralement noire)
-            }
+            cell.textContent = fmtPct(diffPercent, true);
+            cell.classList.remove('is-up', 'is-down');
+            if (diffPercent > 0) cell.classList.add('is-up');
+            else if (diffPercent < 0) cell.classList.add('is-down');
 
         } else {
             // Afficher un message d'erreur si l'index est en dehors des limites du tableau
@@ -3396,8 +3381,7 @@ function fillFirstProgressBar(totalWallet, goal) {
     const firstProgressBar = document.getElementById('firstProgressBar');
     const progressText = document.getElementById('firstProgressText');
     firstProgressBar.max = goal;
-    const percentage = ((totalWallet / goal) * 100).toFixed(2);
-    progressText.textContent = percentage + "%";
+    progressText.textContent = fmtPct((totalWallet / goal) * 100);
     animateProgressBar(firstProgressBar, totalWallet, goal);
 }
 
@@ -3406,9 +3390,7 @@ function fillSecondProgressBar(current, goal) {
     const secondProgressBar = document.getElementById('secondProgressBar');
     const progressText = document.getElementById('secondProgressText');
     secondProgressBar.max = goal;
-    const percentage = ((current / goal) * 100).toFixed(2);
-
-    progressText.textContent = percentage + "%";
+    progressText.textContent = fmtPct((current / goal) * 100);
     animateProgressBar(secondProgressBar, current, goal);
 }
 
@@ -3428,16 +3410,16 @@ async function main() {
     //console.log("SPY return:", spyReturn);
 
     finalValue = totalValue * exchangeRate;
-    document.getElementById("wallet-value").textContent = finalValue.toFixed(2);
+    document.getElementById("wallet-value").textContent = fmtEUR(finalValue);
 
     totalWallet = finalValue + CashOnHand;
-    document.getElementById("total-value").textContent = totalWallet.toFixed(2);
+    document.getElementById("total-value").textContent = fmtEUR(totalWallet);
 
     diffEuro = totalWallet - totalInvested;
-    document.getElementById("return-euro").textContent = diffEuro.toFixed(2);
+    document.getElementById("return-euro").textContent = (diffEuro > 0 ? "+" : "") + fmtEUR(diffEuro);
 
     diffPercent = (diffEuro / totalInvested) * 100;
-    document.getElementById("return-percent").textContent = diffPercent.toFixed(2) + "%";
+    document.getElementById("return-percent").textContent = fmtPct(diffPercent, true);
 
     diffPerformance = calculatePerformanceForAllStocks(stocksPrice, pruOfShares, numberOfShares);
 
@@ -3449,11 +3431,11 @@ async function main() {
     calculateDividendPerMonth(); //calcul des dividendes bruts par mois
     calculateNetDividendPerMonth(); //calcul des dividendes nets par mois
 
-    document.getElementById("total-div").textContent = totalDividend.toFixed(2);
+    document.getElementById("total-div").textContent = fmtEUR(totalDividend);
 
     yieldOfWallet = Number((totalDividend/totalWallet)*100);
 
-    document.getElementById("yield-wallet").textContent = yieldOfWallet.toFixed(2) + "%";
+    document.getElementById("yield-wallet").textContent = fmtPct(yieldOfWallet);
 
     averageValuePerStocks = finalValue / tickerOfShares.length;
 
@@ -3520,6 +3502,12 @@ async function main() {
 
 
     //REMPLIR BARRES DE PROGRESSION
+    const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+    setText('goal-wallet-label', fmtEUR(SP_current.walletGoal).replace(',00', ''));
+    setText('goal-div-label', fmtEUR(SP_current.dividendGoal).replace(',00', ''));
+    setText('goal-div-year', SP_current.year || years[years.length - 1]);
+    setText('goal-wallet-detail', `${fmtEUR(totalWallet)} sur ${fmtEUR(SP_current.walletGoal)}`);
+    setText('goal-div-detail', `${fmtEUR(tempDividendReceived)} nets reçus`);
     fillFirstProgressBar(totalWallet, SP_current.walletGoal);
     fillSecondProgressBar(tempDividendReceived, SP_current.dividendGoal);
 

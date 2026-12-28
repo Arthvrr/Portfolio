@@ -15,20 +15,83 @@
         body { font-family: 'Inter', sans-serif; }
         h1, h2, h3, h4, .font-heading { font-family: 'Plus Jakarta Sans', sans-serif; }
         
-        /* Personnalisation des barres de progression */
-        progress::-webkit-progress-bar {
-            background-color: #f1f5f9;
-            border-radius: 9999px;
+        /* ================= DASHBOARD ================= */
+        :root { --dash-bg: #f6f7fb; --card-border: #e6e8f0; }
+        body { background: var(--dash-bg); }
+        .tabular-nums { font-variant-numeric: tabular-nums; }
+
+        /* En-tête sombre */
+        .dash-hero {
+            background:
+                radial-gradient(1200px 400px at 85% -10%, rgba(99,102,241,.35), transparent 60%),
+                radial-gradient(900px 300px at 0% 0%, rgba(16,185,129,.18), transparent 60%),
+                #0b1120;
         }
-        progress::-webkit-progress-value {
-            background-color: #4f46e5;
+        .live-dot { width: 8px; height: 8px; border-radius: 9999px; background: #34d399; box-shadow: 0 0 0 0 rgba(52,211,153,.7); animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52,211,153,.6); } 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+        .kpi-main, .kpi-card {
+            background: rgba(255,255,255,.04);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(6px);
+        }
+        .kpi-main { background: linear-gradient(160deg, rgba(99,102,241,.22), rgba(255,255,255,.03)); }
+        .kpi-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #94a3b8; }
+        @media (max-width: 640px) { .kpi-main, .kpi-card { padding: 1.1rem; } .kpi-value { font-size: 1.3rem !important; } }
+        .kpi-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.6rem; font-weight: 800; margin-top: .5rem; color: #fff; }
+        .kpi-foot { font-size: .75rem; color: #94a3b8; margin-top: .5rem; }
+        .gain.is-up { color: #34d399; }
+        .gain.is-down { color: #f87171; }
+        .perf-chip { display: inline-flex; align-items: center; padding: .3rem .75rem; border-radius: 9999px; font-weight: 700; font-size: .9rem; background: rgba(148,163,184,.15); color: #e2e8f0; }
+        .perf-chip.is-up { background: rgba(16,185,129,.15); color: #34d399; }
+        .perf-chip.is-down { background: rgba(239,68,68,.15); color: #f87171; }
+
+        /* Barres d'objectif */
+        progress.goal-bar { -webkit-appearance: none; appearance: none; width: 100%; height: 10px; border: 0; border-radius: 9999px; background: rgba(255,255,255,.1); overflow: hidden; }
+        progress.goal-bar::-webkit-progress-bar { background-color: rgba(255,255,255,.1); border-radius: 9999px; }
+        progress.goal-bar::-webkit-progress-value {
+            background: linear-gradient(90deg, #6366f1, #22d3ee);
             border-radius: 9999px;
             transition: width 1s ease-in-out;
         }
-        progress::-moz-progress-bar {
-            background-color: #4f46e5;
-            border-radius: 9999px;
+        progress.goal-bar::-moz-progress-bar { background: linear-gradient(90deg, #6366f1, #22d3ee); border-radius: 9999px; }
+
+        /* Onglets collants */
+        .dash-tabs {
+            display: flex; gap: .25rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none;
+            background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border); border-radius: 9999px; padding: .35rem;
+            box-shadow: 0 10px 30px -12px rgba(15,23,42,.25);
         }
+        .dash-tabs::-webkit-scrollbar { display: none; }
+        .dash-tabs a { padding: .5rem 1rem; border-radius: 9999px; font-size: .85rem; font-weight: 600; color: #64748b; transition: all .2s; }
+        .dash-tabs a:hover { color: #0f172a; background: #f1f5f9; }
+        .dash-tabs a.is-active { color: #fff; background: #0f172a; }
+
+        /* Sections et cartes */
+        .dash-section { padding-top: 3.5rem; scroll-margin-top: 9rem; }
+        .section-head { margin-bottom: 1.25rem; }
+        .section-kicker { font-family: 'Plus Jakarta Sans', sans-serif; font-size: .75rem; font-weight: 800; color: #6366f1; letter-spacing: .1em; }
+        .section-title { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.5rem; font-weight: 800; color: #0f172a; letter-spacing: -.01em; margin-top: .15rem; }
+        .section-desc { font-size: .875rem; color: #64748b; margin-top: .35rem; max-width: 48rem; }
+        .dash-card {
+            background: #fff; border: 1px solid var(--card-border); border-radius: 1.25rem; padding: 1.25rem;
+            box-shadow: 0 1px 2px rgba(15,23,42,.04); transition: box-shadow .2s, transform .2s;
+            min-width: 0;
+        }
+        .dash-card:hover { box-shadow: 0 12px 30px -16px rgba(15,23,42,.25); }
+
+        /* Positions */
+        .position-card { background: #fff; border: 1px solid var(--card-border); border-radius: 1rem; overflow: hidden; transition: box-shadow .2s, border-color .2s; }
+        .position-card:hover { border-color: #c7d2fe; box-shadow: 0 10px 25px -15px rgba(79,70,229,.35); }
+        .position-card .accordion.active { background: #f8fafc; }
+        .position-card #perf-euro.is-up { color: #059669; }
+        .position-card #perf-euro.is-down { color: #dc2626; }
+        .position-card #perf-percent { justify-self: end; border-radius: 9999px; background: #f1f5f9; color: #475569; }
+        .position-card #perf-percent.is-up { background: #ecfdf5; color: #047857; }
+        .position-card #perf-percent.is-down { background: #fef2f2; color: #b91c1c; }
+        .position-card #price, .position-card #value, .position-card #average-price, .position-card #perf-euro, .position-card #shares { font-variant-numeric: tabular-nums; }
 
         /* Style de l'accordéon */
         .accordion {
@@ -122,6 +185,24 @@
             max-width: 100% !important;
             max-height: 100% !important;
         }
+
+        /* Mode confidentiel : floute les chiffres */
+        .sp-num { transition: filter .2s; }
+        body.sp-private .sp-num { filter: blur(7px); user-select: none; }
+        .privacy-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 9999px; color: #e2e8f0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); transition: all .2s; }
+        .privacy-btn svg { width: 1.15rem; height: 1.15rem; }
+        .privacy-btn svg[hidden] { display: none; }
+        .privacy-btn:hover { background: rgba(255,255,255,.12); }
+        .privacy-btn[aria-pressed="true"] { background: rgba(99,102,241,.25); border-color: rgba(129,140,248,.5); color: #fff; }
+
+        /* Journal et watchlist */
+        .journal-input { border: 1px solid #e2e8f0; border-radius: .65rem; padding: .45rem .75rem; font-size: .85rem; background: #fff; color: #0f172a; }
+        .journal-input:focus { outline: 2px solid #c7d2fe; border-color: #818cf8; }
+        .journal-scroll { max-height: 560px; overflow: auto; border: 1px solid #eef0f5; border-radius: .75rem; }
+        .journal-scroll thead th { position: sticky; top: 0; background: #fff; z-index: 1; box-shadow: inset 0 -1px 0 #e2e8f0; }
+        .fiche-kpi { background: #fff; border: 1px solid #e6e8f0; border-radius: .75rem; padding: .7rem .8rem; }
+        .fiche-kpi dt { font-size: .65rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+        .fiche-kpi dd { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #0f172a; margin-top: .2rem; font-variant-numeric: tabular-nums; }
     </style>
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-5QFGNT3V2F"></script>
@@ -203,92 +284,135 @@
     </div>
 </header>
 
-    <nav class="fixed sticky-subnav w-full z-40 bg-slate-100/95 backdrop-blur border-b border-slate-200 overflow-x-auto">
+    <!-- ============ EN-TÊTE DU DASHBOARD ============ -->
+    <section class="dash-hero pt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-24">
+            <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-semibold text-emerald-300 uppercase tracking-widest mb-2">
+                        <span class="live-dot"></span> Cours en direct
+                    </div>
+                    <h1 class="font-heading text-3xl md:text-4xl font-extrabold text-white tracking-tight">Mon portefeuille Quality</h1>
+                    <p class="text-slate-400 text-sm mt-2 max-w-xl">Mon portefeuille réel, suivi en toute transparence. Partagé à titre éducatif uniquement : ce n'est pas un conseil en investissement.</p>
+                </div>
+                <div class="flex flex-col items-start sm:items-end gap-3">
+                    <button type="button" id="privacy-toggle" class="privacy-btn" aria-pressed="false" aria-label="Masquer les montants" title="Masquer les montants">
+                        <svg data-eye="open" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7C3.42 8.36 7.36 5 12 5s8.58 3.36 9.94 6.65a1 1 0 0 1 0 .7C20.58 15.64 16.64 19 12 19s-8.58-3.36-9.94-6.65"/><circle cx="12" cy="12" r="3"/></svg>
+                        <svg data-eye="closed" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c4.64 0 8.58 3.36 9.94 6.65a1 1 0 0 1 0 .7 13.2 13.2 0 0 1-1.67 2.68"/><path d="M14.08 14.16a3 3 0 0 1-4.17-4.17"/><path d="M17.48 17.5A10.1 10.1 0 0 1 12 19c-4.64 0-8.58-3.36-9.94-6.65a1 1 0 0 1 0-.7 13.2 13.2 0 0 1 4.45-5.15"/><path d="m2 2 20 20"/></svg>
+                    </button>
+                    <div class="text-xs text-slate-400">Données mises à jour le <span id="last-update" class="text-slate-200 font-semibold">--</span></div>
+                </div>
+            </div>
+
+            <div id="intro" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-5 kpi-main">
+                    <div class="kpi-label text-slate-400">Valeur totale</div>
+                    <div class="font-heading text-4xl md:text-5xl font-extrabold text-white tracking-tight mt-2 tabular-nums" id="total-value">--</div>
+                    <div class="flex flex-wrap items-center gap-3 mt-4">
+                        <span class="perf-chip tabular-nums" id="return-percent">--</span>
+                        <span class="text-slate-400 text-sm">depuis le début</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-6 pt-5 border-t border-white/10 text-sm">
+                        <div><div class="text-slate-400 text-xs">Montant investi</div><div class="text-slate-100 font-semibold tabular-nums mt-1" id="invested">--</div></div>
+                        <div><div class="text-slate-400 text-xs">Actions (hors cash)</div><div class="text-slate-100 font-semibold tabular-nums mt-1" id="wallet-value">--</div></div>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 min-w-0">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Gain total</div>
+                        <div class="kpi-value gain tabular-nums" id="return-euro">--</div>
+                        <div class="kpi-foot">Plus-values + dividendes</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-label">Dividendes annuels bruts</div>
+                        <div class="kpi-value text-indigo-300 tabular-nums" id="total-div">--</div>
+                        <div class="kpi-foot">Rendement : <span id="yield-wallet" class="text-slate-200 font-semibold">--</span></div>
+                    </div>
+                    <div class="kpi-card col-span-2 sm:col-span-1">
+                        <div class="kpi-label">Cash disponible</div>
+                        <div class="kpi-value text-white tabular-nums" id="cash">--</div>
+                        <div class="kpi-foot">Prêt à être investi</div>
+                    </div>
+                    <div class="kpi-card col-span-2 sm:col-span-3 grid sm:grid-cols-2 gap-6">
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <span class="kpi-label">Objectif <span id="goal-wallet-label">50 000 €</span></span>
+                                <span id="firstProgressText" class="text-white font-bold tabular-nums">0%</span>
+                            </div>
+                            <progress id="firstProgressBar" value="0" max="0" class="goal-bar mt-3"></progress>
+                            <div class="kpi-foot" id="goal-wallet-detail">&nbsp;</div>
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-baseline">
+                                <span class="kpi-label">Dividendes nets <span id="goal-div-year">2026</span> · <span id="goal-div-label">100 €</span></span>
+                                <span id="secondProgressText" class="text-white font-bold tabular-nums">0%</span>
+                            </div>
+                            <progress id="secondProgressBar" value="0" max="0" class="goal-bar mt-3"></progress>
+                            <div class="kpi-foot" id="goal-div-detail">&nbsp;</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ NAVIGATION ============ -->
+    <nav id="dash-nav" class="sticky top-20 z-40 -mt-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex space-x-6 py-3 text-sm font-medium whitespace-nowrap link-page">
-                <a href="#intro" class="text-slate-600 hover:text-indigo-600">Performance</a>
-                <a href="#stocks-detail" class="text-slate-600 hover:text-indigo-600">Composition</a>
-                <a href="#dividend" class="text-slate-600 hover:text-indigo-600">Dividendes</a>
-                <a href="#annual-perf" class="text-slate-600 hover:text-indigo-600">Retours Annuels</a>
-                <a href="#quality" class="text-slate-600 hover:text-indigo-600">Qualité</a>
-                <a href="#valuation" class="text-slate-600 hover:text-indigo-600">Valorisation</a>
-                <a href="#transactions" class="text-slate-600 hover:text-indigo-600">Transactions</a>
+            <div class="dash-tabs link-page">
+                <a href="#overview">Vue d'ensemble</a>
+                <a href="#stocks-detail">Positions</a>
+                <a href="#allocation">Répartition</a>
+                <a href="#dividend">Dividendes</a>
+                <a href="#annual-perf">Retours annuels</a>
+                <a href="#quality">Qualité</a>
+                <a href="#valuation">Valorisation</a>
+                <a href="#watchlist">Watchlist</a>
+                <a href="#transactions">Transactions</a>
+                <a href="#journal">Journal</a>
             </div>
         </div>
     </nav>
 
-    <main class="pt-48 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <main class="pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div id="intro" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Valeur Totale</div>
-                <div class="text-2xl font-bold text-slate-900" id="total-value">--</div>
-                <div class="text-xs mt-1 font-bold" id="return-percent">--%</div>
+        <section id="overview" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">01</span>
+                <h2 class="section-title">Vue d'ensemble</h2>
+                <p class="section-desc">D'où vient la valeur du portefeuille : capital investi, plus-values et dividendes.</p>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Gain Total €</div>
-                <div class="text-2xl font-bold text-emerald-600" id="return-euro">--</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="1Chart"></canvas></div>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Dividendes Annuels</div>
-                <div class="text-2xl font-bold text-indigo-600" id="total-div">--</div>
-                <div class="text-xs text-slate-400 mt-1">Rendement: <span id="yield-wallet" class="text-slate-600 font-bold">--</span></div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="2Chart"></canvas></div>
             </div>
-            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition">
-                <div class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Cash Disponible</div>
-                <div class="text-2xl font-bold text-slate-700" id="cash">--</div>
+            <div class="dash-card">
+                <div class="h-80 relative"><canvas id="18Chart"></canvas></div>
             </div>
-            <div class="hidden">
-                <span id="invested"></span>
-                <span id="wallet-value"></span>
             </div>
-        </div>
+        </section>
 
-        <div class="grid md:grid-cols-2 gap-8 mb-16">
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex justify-between items-end mb-2">
-                    <h3 class="font-bold text-slate-800 text-sm">Objectif 50 000€</h3>
-                    <span id="firstProgressText" class="text-indigo-600 font-bold text-lg">0%</span>
-                </div>
-                <progress id="firstProgressBar" value="0" max="0" class="w-full h-3 rounded-full"></progress>
+        <section id="stocks-detail" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">02</span>
+                <h2 class="section-title">Positions</h2>
+                <p class="section-desc">Clique sur une ligne pour ouvrir la fiche : présentation, avis personnel, atouts et risques, ScoreCard.</p>
             </div>
-            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                <div class="flex justify-between items-end mb-2">
-                    <h3 class="font-bold text-slate-800 text-sm">Objectif Dividendes Nets 100€ (2026)</h3>
-                    <span id="secondProgressText" class="text-indigo-600 font-bold text-lg">0%</span>
-                </div>
-                <progress id="secondProgressBar" value="0" max="0" class="w-full h-3 rounded-full"></progress>
-            </div>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6 mb-16">
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative h-80">
-                <canvas id="1Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative h-80">
-                <canvas id="2Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm relative h-80">
-                <canvas id="18Chart"></canvas>
-            </div>
-        </div>
-
-        <div id="stocks-detail" class="mb-6">
-            <h3 class="text-xl font-heading font-bold text-slate-900 mb-4">Détail des positions</h3>
-            <div class="hidden md:grid grid-cols-8 gap-4 px-6 py-3 bg-slate-100 rounded-t-xl text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <div class="hidden md:grid grid-cols-8 gap-4 px-6 py-3 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                 <div class="col-span-1">Action</div> <div class="col-span-1">Ticker</div>
                 <div class="col-span-1 text-right">Qté</div>
-                <div class="col-span-1 text-right">PRU</div>
-                <div class="col-span-1 text-right">Prix</div>
-                <div class="col-span-1 text-right">Valeur</div>
+                <div class="col-span-1 text-right">PRU $</div>
+                <div class="col-span-1 text-right">Prix $</div>
+                <div class="col-span-1 text-right">Valeur €</div>
                 <div class="col-span-1 text-right">Gain €</div>
                 <div class="col-span-1 text-right">Gain %</div>
             </div>
-        </div>
+        <div class="space-y-3 positions-list">
 
-        <div class="space-y-4">
-
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -362,7 +486,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -436,7 +560,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -509,7 +633,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -584,7 +708,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -656,7 +780,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -729,7 +853,7 @@
                 </div>
             </div>
 
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="position-card">
                 <div class="accordion p-4 md:p-6 hover:bg-slate-50 cursor-pointer transition">
                     <div class="grid grid-cols-2 md:grid-cols-8 gap-4 items-center">
                         <div class="col-span-1 flex items-center gap-3">
@@ -804,132 +928,188 @@
 
         </div> 
         
-        <h3 class="text-xl font-heading font-bold text-slate-900 mt-16 mb-6">Analyse Détaillée</h3>
-        
-        <div class="grid md:grid-cols-2 gap-6">
-            
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="3Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="4Chart"></canvas>
-            </div>
+        </section>
 
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="8Chart"></canvas>
+        <section id="allocation" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">03</span>
+                <h2 class="section-title">Répartition et performance par action</h2>
+                <p class="section-desc">Poids de chaque ligne, gains en € et en %, prix actuel face au PRU et exposition géographique.</p>
             </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="3Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="4Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="8Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="30Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="32Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="36Chart"></canvas></div>
+            </div>
+            </div>
+        </section>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="30Chart"></canvas>
+        <section id="dividend" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">04</span>
+                <h2 class="section-title">Dividendes</h2>
+                <p class="section-desc">Revenus passifs mois par mois, rendement par action et projection sur 10 ans. Rappel : un dividende élevé n'est jamais un critère de qualité à lui seul.</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="32Chart"></canvas>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="23Chart"></canvas></div>
             </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="7Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="6Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-80 relative"><canvas id="29Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="31Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="5Chart"></canvas></div>
+            </div>
+            </div>
+        </section>
 
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="36Chart"></canvas>
+        <section id="annual-perf" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">05</span>
+                <h2 class="section-title">Retours annuels</h2>
+                <p class="section-desc">Performance année par année, comparée au S&P 500. Le passé ne préjuge pas des performances futures.</p>
             </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="9Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="19Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="10Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-80 relative"><canvas id="35Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-80 relative"><canvas id="11Chart"></canvas></div>
+            </div>
+            </div>
+        </section>
 
-            <div id="dividend" class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="23Chart"></canvas>
+        <section id="quality" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">06</span>
+                <h2 class="section-title">Qualité</h2>
+                <p class="section-desc">ScoreCard par segment : bases, croissance, rentabilité, solvabilité et dividende.</p>
             </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="22Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="16Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="17Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-[500px] relative"><canvas id="20Chart"></canvas></div>
+            </div>
+            </div>
+        </section>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="7Chart"></canvas>
+        <section id="valuation" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">07</span>
+                <h2 class="section-title">Valorisation</h2>
+                <p class="section-desc">Prix actuel face au prix juste (avec marge de sécurité), au prix cible et au PE médian sur 10 ans.</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="6Chart"></canvas>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="26Chart"></canvas></div>
             </div>
-            
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="29Chart"></canvas>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="34Chart"></canvas></div>
             </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="27Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="28Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="33Chart"></canvas></div>
+            </div>
+            </div>
+        </section>
 
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="31Chart"></canvas>
+        <section id="watchlist" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">08</span>
+                <h2 class="section-title">Watchlist</h2>
+                <p class="section-desc">Les entreprises de qualité que je surveille, avec le prix auquel je serais prêt à les acheter. Le cours est mis à jour en direct.</p>
             </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="5Chart"></canvas>
+            <div class="dash-card">
+                <div id="watchlist-root"><p class="text-sm text-slate-400 py-6 text-center">Chargement…</p></div>
             </div>
+        </section>
 
-            <div id="annual-perf" class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="9Chart"></canvas>
+        <section id="transactions" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">09</span>
+                <h2 class="section-title">Transactions et frais</h2>
+                <p class="section-desc">Activité par an et coût réel de l'investissement : TOB, frais de courtage et autres taxes.</p>
             </div>
-            
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="19Chart"></canvas>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="37Chart"></canvas></div>
             </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="10Chart"></canvas>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-80 relative"><canvas id="43Chart"></canvas></div>
             </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="38Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="42Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="41Chart"></canvas></div>
+            </div>
+            <div id="taxes" class="dash-card ">
+                <div class="h-80 relative"><canvas id="39Chart"></canvas></div>
+            </div>
+            <div class="dash-card ">
+                <div class="h-80 relative"><canvas id="40Chart"></canvas></div>
+            </div>
+            </div>
+        </section>
 
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="35Chart"></canvas>
+        <section id="journal" class="dash-section">
+            <div class="section-head">
+                <span class="section-kicker">10</span>
+                <h2 class="section-title">Journal des mouvements</h2>
+                <p class="section-desc">Chaque achat, vente, dépôt et retrait depuis l'ouverture du compte, avec les frais payés. Filtre par type, par année ou par action.</p>
             </div>
-            
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="11Chart"></canvas>
+            <div class="dash-card">
+                <div id="journal-root"><p class="text-sm text-slate-400 py-6 text-center">Chargement…</p></div>
             </div>
-
-            <div id="quality" class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="22Chart"></canvas>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="16Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="17Chart"></canvas>
-            </div>
-            
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-[500px] relative">
-                <canvas id="20Chart"></canvas>
-            </div>
-
-            <div id="valuation" class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="26Chart"></canvas>
-            </div>
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="34Chart"></canvas>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="27Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="28Chart"></canvas>
-            </div>
-            
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="33Chart"></canvas>
-            </div>
-            <div id="transactions" class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="37Chart"></canvas>
-            </div>
-
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="43Chart"></canvas>
-            </div>
-
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="38Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="42Chart"></canvas>
-            </div>
-
-            <div class="md:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-96 relative">
-                <canvas id="41Chart"></canvas>
-            </div>
-
-            <div id="taxes" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="39Chart"></canvas>
-            </div>
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm h-80 relative">
-                <canvas id="40Chart"></canvas>
-            </div>
-
-        </div>
+        </section>
 
     </main>
 
@@ -949,10 +1129,48 @@
         </div>
     </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    // Thème commun à tous les graphiques (appliqué avant que app.js ne les dessine)
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.color = '#64748b';
+    Chart.defaults.borderColor = 'rgba(148,163,184,.18)';
+    Chart.defaults.plugins.title.color = '#0f172a';
+    Chart.defaults.plugins.title.font = { family: "'Plus Jakarta Sans', sans-serif", size: 15, weight: '700' };
+    Chart.defaults.plugins.title.padding = { top: 4, bottom: 16 };
+    Chart.defaults.plugins.legend.labels.usePointStyle = true;
+    Chart.defaults.plugins.legend.labels.boxWidth = 8;
+    Chart.defaults.plugins.legend.labels.padding = 14;
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0f172a';
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+    Chart.defaults.plugins.tooltip.titleFont = { weight: '700' };
+    Chart.defaults.elements.bar.borderRadius = 6;
+    Chart.defaults.elements.line.tension = 0.3;
+    Chart.defaults.elements.point.radius = 3;
+    Chart.defaults.elements.arc.borderWidth = 2;
+    Chart.defaults.elements.arc.borderColor = '#fff';
+</script>
 <script src="app.js"></script>
 <script type="module" src="./js/auth-guard.js"></script>
 <script type="module" src="./js/portfolio-data.js"></script>
+<script>
+    // Onglet actif selon la section visible
+    (() => {
+        const links = [...document.querySelectorAll('#dash-nav a')];
+        const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
+        const obs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (!e.isIntersecting) return;
+                links.forEach(a => a.classList.remove('is-active'));
+                const a = byId[e.target.id];
+                if (a) { a.classList.add('is-active'); a.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+            });
+        }, { rootMargin: '-45% 0px -50% 0px' });
+        Object.keys(byId).forEach(id => { const el = document.getElementById(id); if (el) obs.observe(el); });
+    })();
+</script>
 <script>
     // Sélectionne le bouton hamburger et le menu mobile
     const btn = document.getElementById('mobile-menu-btn');
