@@ -263,10 +263,10 @@ export function transactionsTable(rows, { compact = false } = {}) {
 // ---------------------------------------------------------------------------------
 async function fetchQuote(symbol) {
     try {
-        const r = await fetch(`${MARKET_API}/quote?symbol=${encodeURIComponent(symbol)}`);
-        if (!r.ok) return null;
-        const d = await r.json();
-        return d.price ? d : null;
+        const url = `${MARKET_API}/quote?symbol=${encodeURIComponent(symbol)}`;
+        const d = window.SP_cachedJSON ? await window.SP_cachedJSON(url, { isValid: x => x && x.price })
+                                       : await (await fetch(url)).json();
+        return d && d.price ? d : null;
     } catch { return null; }
 }
 

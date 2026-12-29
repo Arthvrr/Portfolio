@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="css/theme-dark.css">
     <script src="js/theme.js"></script>
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
     
     <link rel="icon" href="media/Logo/logo-black.ico" type="image/x-icon">
 
@@ -35,8 +35,14 @@
         /* Animation fluide pour les détails FAQ */
         details > summary { list-style: none; }
         details > summary::-webkit-details-marker { display: none; }
+        .sp-mark { background: linear-gradient(transparent 58%, #fde68a 58%, #fde68a 92%, transparent 92%); padding: 0 .1em; }
+        html.dark .sp-mark { background: linear-gradient(transparent 58%, rgba(250,204,21,.35) 58%, rgba(250,204,21,.35) 92%, transparent 92%); }
+        .sp-hand { font-family: 'Caveat', cursive; font-weight: 700; }
+        .sp-num { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 2.25rem; line-height: 1; color: #cbd5e1; font-variant-numeric: tabular-nums; }
+        html.dark .sp-num { color: #334155; }
     </style>
 
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Qui se cache derrière StocksPickeur ?", "acceptedAnswer": {"@type": "Answer", "text": "Moi, Arthur : un étudiant belge en informatique qui investit depuis 2022 et pratique le Quality Investing. J'ai codé tout le site moi-même. Mon parcours complet est sur la page À propos."}}, {"@type": "Question", "name": "Combien d'argent faut-il pour commencer ?", "acceptedAnswer": {"@type": "Answer", "text": "Contrairement aux idées reçues, la Bourse n'est pas réservée aux riches. Vous pouvez commencer avec 10€ ou 50€. Grâce aux courtiers modernes (comme Trade Republic), l'investissement est accessible à tous."}}, {"@type": "Question", "name": "Est-ce que c'est risqué ?", "acceptedAnswer": {"@type": "Answer", "text": "Tout investissement comporte des risques. Cependant, la stratégie Quality Investing vise à réduire ce risque en sélectionnant uniquement des entreprises rentables, leaders mondiaux, avec un historique solide. C'est l'approche \"bon père de famille\" dynamique."}}, {"@type": "Question", "name": "Dois-je y passer mes journées ?", "acceptedAnswer": {"@type": "Answer", "text": "Non. C'est toute la différence entre trader et investir. Une fois vos entreprises choisies, il suffit de lire leurs résultats chaque trimestre et de garder la tête froide."}}, {"@type": "Question", "name": "Pourquoi pas juste un ETF ?", "acceptedAnswer": {"@type": "Answer", "text": "Les ETF sont excellents. Mais le Stock Picking permet de viser une performance supérieure au marché et de choisir éthiquement les entreprises dont vous voulez être propriétaire."}}, {"@type": "Question", "name": "Tes performances sont-elles réelles ?", "acceptedAnswer": {"@type": "Answer", "text": "Transparence totale. Vous pouvez consulter l'évolution exacte de mon patrimoine, mes gains, mes pertes et chacun de mes mouvements sur la page Portefeuille."}}, {"@type": "Question", "name": "Le suivi du portefeuille est-il vraiment gratuit ?", "acceptedAnswer": {"@type": "Answer", "text": "Oui. Il suffit de créer un compte gratuit, sans carte bancaire, pour voir mes positions, mon journal des mouvements et ma watchlist. Seule la formation est payante."}}]}</script>
     <script src="js/consent.js"></script>
 
     <!-- PWA Manifest -->
@@ -54,40 +60,34 @@
     <header id="site-header" class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 transition-all duration-300" data-accent="indigo"></header>
     <script src="js/layout.js"></script>
 
-    <section class="pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden relative">
-        <div class="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 bg-indigo-100 rounded-full blur-3xl opacity-50 mix-blend-multiply"></div>
-        <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-96 h-96 bg-emerald-100 rounded-full blur-3xl opacity-50 mix-blend-multiply"></div>
-
+    <!-- ============ HERO ============ -->
+    <section class="pt-32 pb-24 lg:pt-44 lg:pb-32 overflow-hidden relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
             <div class="lg:grid lg:grid-cols-12 lg:gap-16 items-center">
-                
-                <div class="lg:col-span-7 text-center lg:text-left mb-12 lg:mb-0">
-                    <div class="inline-flex items-center px-3 py-1 rounded-full border border-indigo-100 bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wide mb-6">
-                        Investissement Long Terme
-                    </div>
-                    <h1 class="text-4xl lg:text-6xl font-extrabold text-slate-900 leading-tight mb-6 tracking-tight">
-                        La surperformance par <br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-500">la Qualité.</span>
+
+                <div class="lg:col-span-7 text-center lg:text-left mb-16 lg:mb-0">
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold text-slate-900 leading-[1.08] mb-6 tracking-tight">
+                        La Surperformance par<span class="sp-mark">la Qualité.</span>
                     </h1>
-                    <p class="text-lg text-slate-600 mb-8 leading-relaxed max-w-2xl mx-auto lg:mx-0 text-justify">
-                        Je m'appelle Arthur, 23 ans. Je défends le <strong>Quality Investing</strong> : sélectionner les meilleures entreprises mondiales, les acheter au bon prix, et laisser le temps faire le reste.
+                    <p class="text-lg text-slate-600 mb-4 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                    Je m'appelle Arthur, 23 ans. Je défends le Quality Investing : sélectionner les meilleures entreprises mondiales, les acheter au bon prix, et laisser le temps faire le reste.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                        <a href="formation.html" class="flex justify-center items-center px-8 py-4 border border-transparent text-base font-semibold rounded-xl text-white bg-indigo-600 hover:bg-indigo-700 md:text-lg transition shadow-lg shadow-indigo-500/30 transform hover:-translate-y-1">
-                            Commencer la Formation
+                        <a href="portfolio.html" class="flex justify-center items-center px-8 py-4 text-base font-semibold rounded-xl text-white bg-slate-900 hover:bg-slate-800 md:text-lg transition">
+                            Voir mon portefeuille
                         </a>
-                        <a href="portfolio.html" class="flex justify-center items-center px-8 py-4 border border-slate-200 text-base font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-50 md:text-lg transition">
-                            Voir mon Portefeuille
+                        <a href="pricing.html" class="flex justify-center items-center gap-2 px-8 py-4 border border-slate-300 text-base font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-50 md:text-lg transition">
+                            Apprendre ma méthode <span aria-hidden="true">→</span>
                         </a>
                     </div>
                 </div>
 
                 <div class="lg:col-span-5 relative">
-                    <div class="relative rounded-full p-2 bg-gradient-to-br from-slate-100 to-white shadow-2xl border border-slate-100 mx-auto w-64 h-64 lg:w-80 lg:h-80">
-                        <img src="./media/PP.png" alt="Arthur StocksPickeur" class="rounded-full w-full h-full object-cover border-4 border-white shadow-inner">
-                        <div class="absolute bottom-4 -right-4 bg-white px-4 py-2 rounded-lg shadow-lg border border-slate-100 flex items-center gap-2 hover:scale-105 transition duration-300">
-                            <span class="text-2xl">🇧🇪</span>
-                            <div class="text-xs font-bold text-slate-900">Investisseur<br>Belge</div>
+                    <div class="relative mx-auto w-64 lg:w-80 mb-16 lg:mb-0">
+                        <img src="./media/pp.webp" alt="Arthur, fondateur de StocksPickeur" width="320" height="320" class="w-64 h-64 lg:w-80 lg:h-80 rounded-full object-cover shadow-xl border-4 border-white">
+                        <div class="sp-hand absolute -bottom-10 -left-6 lg:-left-16 text-2xl lg:text-3xl text-slate-700 -rotate-6 flex items-end gap-1">
+                            <svg viewBox="0 0 60 40" class="w-12 h-8 text-slate-500 -mb-1" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 36 C 18 30, 34 22, 52 6"/><path d="M40 6 L 52 6 L 50 18"/></svg>
+                            <span>c'est moi, Arthur 👋</span>
                         </div>
                     </div>
                 </div>
@@ -95,109 +95,200 @@
         </div>
     </section>
 
-    <section class="bg-white border-y border-slate-100 relative z-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-slate-100">
-                
+    <!-- ============ CHIFFRES CLÉS (reliés au portefeuille via js/home-stats.js) ============ -->
+    <section class="relative z-10 -mt-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-6xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-xl">
+            <div class="grid grid-cols-2 md:grid-cols-4 divide-x divide-y md:divide-y-0 divide-slate-100">
                 <div class="py-8 text-center px-4">
-                    <div id="home-perf-year" class="text-3xl lg:text-4xl font-extrabold text-emerald-600 mb-1">+18,55%</div>
+                    <div id="home-perf-year" class="text-3xl lg:text-4xl font-heading font-extrabold text-emerald-600 mb-1">+18,55%</div>
                     <div id="home-perf-label" class="text-xs font-bold uppercase tracking-wider text-slate-400">Performance 2025</div>
                 </div>
-
                 <div class="py-8 text-center px-4">
-                    <div id="home-years-count" class="text-3xl lg:text-4xl font-extrabold text-slate-900 mb-1">5 Ans</div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Expérience</div>
+                    <div id="home-years-count" class="text-3xl lg:text-4xl font-heading font-extrabold text-slate-900 mb-1">5 Ans</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">D'expérience</div>
                 </div>
-
                 <div class="py-8 text-center px-4">
-                    <div id="home-lines-count" class="text-3xl lg:text-4xl font-extrabold text-indigo-600 mb-1">7</div>
+                    <div id="home-lines-count" class="text-3xl lg:text-4xl font-heading font-extrabold text-indigo-600 mb-1">7</div>
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Lignes en Portefeuille</div>
                 </div>
-
                 <div class="py-8 text-center px-4">
-                    <div id="home-criteria-count" class="text-3xl lg:text-4xl font-extrabold text-purple-600 mb-1">15</div>
+                    <div id="home-criteria-count" class="text-3xl lg:text-4xl font-heading font-extrabold text-purple-600 mb-1">15</div>
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Critères de Qualité</div>
                 </div>
-
             </div>
         </div>
+        <p class="max-w-6xl mx-auto text-center text-xs text-slate-400 mt-3">Chiffres de mon portefeuille réel, mis à jour à chaque mouvement. Les performances passées ne préjugent pas des performances futures.</p>
     </section>
 
+    <!-- ============ STRATÉGIE ============ -->
     <section class="py-24 bg-slate-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <h2 class="text-3xl font-heading font-bold text-slate-900">Ma stratégie en 3 étapes</h2>
-                <p class="mt-4 text-slate-500">Simple sur le papier, puissante dans la durée.</p>
+            <div class="text-center mb-16 max-w-2xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900">Comment j'investis, <span class="sp-mark">en trois mots</span></h2>
+                <p class="mt-4 text-slate-500 text-lg">Simple à expliquer. Beaucoup plus dur à tenir quand le marché chute de 20 %.</p>
             </div>
 
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid md:grid-cols-3 gap-8 relative">
+                <div class="sp-step-line hidden md:block absolute top-16 left-[16%] right-[16%] h-px bg-gradient-to-r from-blue-200 via-purple-200 to-emerald-200"></div>
                 <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition duration-300 relative group">
-                    <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition">
-                        <img src="./media/Icons/find.png" alt="Find" class="w-8 h-8 opacity-80">
+                    <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition relative">
+                        <img src="./media/Icons/find.png" alt="" class="sp-step-icon w-8 h-8 opacity-80">
+                        <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center">1</span>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 text-center mb-3">1. Détecter</h3>
-                    <p class="text-slate-600 text-center leading-relaxed">
-                        Trouver les meilleures actions du monde ("Compounders") grâce à une analyse fondamentale rigoureuse.
-                    </p>
+                    <h3 class="text-xl font-bold text-slate-900 text-center mb-3">Détecter</h3>
+                    <p class="text-slate-600 text-center leading-relaxed">Je cherche les rares entreprises capables de faire grossir leurs profits pendant des décennies. Celles que les Anglo-Saxons appellent des « compounders ».</p>
                 </div>
                 <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition duration-300 relative group">
-                    <div class="w-16 h-16 bg-purple-50 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition">
-                        <img src="./media/Icons/wait.png" alt="Wait" class="w-8 h-8 opacity-80">
+                    <div class="w-16 h-16 bg-purple-50 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition relative">
+                        <img src="./media/Icons/wait.png" alt="" class="sp-step-icon w-8 h-8 opacity-80">
+                        <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-purple-600 text-white text-xs font-bold flex items-center justify-center">2</span>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 text-center mb-3">2. Patienter</h3>
-                    <p class="text-slate-600 text-center leading-relaxed">
-                        Attendre que le marché offre un prix raisonnable ("Fair Value") pour entrer en position avec une marge de sécurité.
-                    </p>
+                    <h3 class="text-xl font-bold text-slate-900 text-center mb-3">Patienter</h3>
+                    <p class="text-slate-600 text-center leading-relaxed">Même la meilleure boîte du monde peut être un mauvais placement si je la paie trop cher. Alors j'attends un prix raisonnable, parfois des mois.</p>
                 </div>
                 <div class="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition duration-300 relative group">
-                    <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition">
-                        <img src="./media/Icons/monitor.png" alt="Monitor" class="w-8 h-8 opacity-80">
+                    <div class="w-16 h-16 bg-emerald-50 rounded-2xl flex items-center justify-center mb-6 mx-auto group-hover:scale-110 transition relative">
+                        <img src="./media/Icons/monitor.png" alt="" class="sp-step-icon w-8 h-8 opacity-80">
+                        <span class="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">3</span>
                     </div>
-                    <h3 class="text-xl font-bold text-slate-900 text-center mb-3">3. Monitorer</h3>
-                    <p class="text-slate-600 text-center leading-relaxed">
-                        Conserver ses actions tant que la qualité persiste. Laisser les intérêts composés travailler pour nous.
-                    </p>
+                    <h3 class="text-xl font-bold text-slate-900 text-center mb-3">Garder</h3>
+                    <p class="text-slate-600 text-center leading-relaxed">Je lis chaque publication de résultats. Tant que la qualité est là, je garde. Le reste du temps, je laisse les intérêts composés bosser.</p>
                 </div>
             </div>
         </div>
     </section>
 
+    <!-- ============ CE QUE JE REGARDE ============ -->
+    <section class="py-24 bg-white border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="lg:grid lg:grid-cols-12 lg:gap-16 items-start">
+                <div class="lg:col-span-4 mb-12 lg:mb-0 lg:sticky lg:top-32 text-center lg:text-left">
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-5">Ma checklist avant d'acheter une action.</h2>
+                    <p class="text-slate-600 text-lg leading-relaxed mb-4">Avant que je mette un seul euro dans une entreprise, elle passe dans ma ScoreCard. Si elle coche moins de cases que ce que j'exige, je passe mon chemin, même si tout le monde en parle.</p>
+                    <p class="sp-hand text-2xl text-slate-500 mb-8 -rotate-1">(oui, j'ai déjà raté de belles hausses comme ça)</p>
+                    <a href="pricing.html" class="inline-flex items-center gap-2 font-bold text-indigo-600 hover:text-indigo-700">Apprendre à l'utiliser <span aria-hidden="true">→</span></a>
+                </div>
+                <ol class="lg:col-span-8 grid sm:grid-cols-2 gap-x-12 gap-y-10">
+                    <li class="flex gap-5 border-t border-slate-200 pt-6">
+                        <span class="sp-num">01</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Un Moat solide</h3>
+                            <p class="text-slate-600 leading-relaxed">Un avantage que les concurrents ne peuvent pas copier : un effet de réseau, une marque, des coûts de changement énormes. C'est lui qui protège les profits.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 border-t border-slate-200 pt-6">
+                        <span class="sp-num">02</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Une croissance régulière</h3>
+                            <p class="text-slate-600 leading-relaxed">Chiffre d'affaires, bénéfice par action et free cash flow qui montent année après année. Je regarde la moyenne sur 5 ans, pas un seul bon trimestre.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 border-t border-slate-200 pt-6">
+                        <span class="sp-num">03</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Une rentabilité élevée</h3>
+                            <p class="text-slate-600 leading-relaxed">Des marges confortables et un ROIC élevé : chaque euro réinvesti dans l'entreprise doit en rapporter beaucoup.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 border-t border-slate-200 pt-6">
+                        <span class="sp-num">04</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Un bilan sain</h3>
+                            <p class="text-slate-600 leading-relaxed">Peu de dette. Je veux des boîtes qui traversent une crise sans appeler leur banquier ni diluer leurs actionnaires.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 border-t border-slate-200 pt-6">
+                        <span class="sp-num">05</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Un management aligné</h3>
+                            <p class="text-slate-600 leading-relaxed">Des dirigeants qui pensent comme des propriétaires et allouent bien le capital, sur dix ans, pas sur le prochain trimestre.</p>
+                        </div>
+                    </li>
+                    <li class="flex gap-5 border-t border-slate-200 pt-6">
+                        <span class="sp-num">06</span>
+                        <div>
+                            <h3 class="font-bold text-slate-900 text-lg mb-2">Un prix raisonnable</h3>
+                            <p class="text-slate-600 leading-relaxed">Le dernier filtre, et pas le moindre. J'achète avec une marge de sécurité, ou je n'achète pas.</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ MOATPICKS ============ -->
+    <section class="py-24 bg-slate-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900 mt-2 mb-6">
+                    Les entreprises que <span class="sp-mark">je décortique</span>.
+                </h2>
+                <p class="text-lg text-slate-600 leading-relaxed mb-8">
+                    Dans <strong class="text-slate-900">MoatPicks</strong>, je prends une entreprise et je la démonte pièce par pièce : comment elle gagne son argent, ce qui la protège, ce qui pourrait mal tourner, et le prix auquel je serais prêt à l'acheter.
+                </p>
+                <a href="moatpicks.html" class="inline-flex items-center justify-center px-8 py-4 border border-slate-200 shadow-sm text-base font-bold rounded-xl text-slate-900 bg-white hover:bg-slate-50 transition transform hover:-translate-y-1">
+                    Lire mes analyses
+                </a>
+            </div>
+
+            <style>
+                @keyframes sp-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+                .animate-infinite-scroll { animation: sp-scroll 40s linear infinite; width: max-content; }
+                .animate-infinite-scroll:hover { animation-play-state: paused; }
+                @media (prefers-reduced-motion: reduce) { .animate-infinite-scroll { animation: none; } }
+                html.dark .sp-logo { filter: grayscale(1) invert(1) brightness(1.6); }
+                html.dark .sp-logo:hover { filter: invert(1); }
+                html.dark .sp-step-icon { filter: invert(1); opacity: .85; }
+                html.dark .sp-step-line { opacity: .15; }
+            </style>
+
+            <div class="relative w-full overflow-hidden">
+                <div class="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-slate-50 to-transparent z-10 pointer-events-none"></div>
+                <div class="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-slate-50 to-transparent z-10 pointer-events-none"></div>
+                <div class="flex animate-infinite-scroll items-center gap-16 md:gap-24 px-8" aria-label="Entreprises analysées">
+                    <img src="./media/Stocks-Logo/MSFT.png" alt="Microsoft" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/ASML.png" alt="ASML" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/V.png" alt="Visa" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/MA.png" alt="Mastercard" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/NVDA.png" alt="Nvidia" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/GOOGL.png" alt="Google" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/TSM.png" alt="TSMC" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    
+                    <img src="./media/Stocks-Logo/MSFT.png" alt="Microsoft" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/ASML.png" alt="ASML" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/V.png" alt="Visa" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/MA.png" alt="Mastercard" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/NVDA.png" alt="Nvidia" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/GOOGL.png" alt="Google" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                    <img src="./media/Stocks-Logo/TSM.png" alt="TSMC" class="sp-logo h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ FORMATION ============ -->
     <section class="py-24 bg-slate-900 relative overflow-hidden">
         <div class="absolute top-0 right-0 w-96 h-96 bg-indigo-600 rounded-full blur-[100px] opacity-20"></div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div class="lg:flex lg:items-center lg:justify-between">
                 <div class="lg:w-1/2 mb-10 lg:mb-0">
-                    <span class="text-indigo-400 font-bold tracking-wider uppercase text-sm">Formation Complète</span>
-                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-white mt-2 mb-6">
-                        Passez au niveau supérieur.
-                    </h2>
-                    <p class="text-slate-400 text-lg leading-relaxed mb-8 text-justify">
-                        Que vous n'ayez <strong>jamais investi 1€</strong> ou que vous cherchiez à <strong>booster votre performance</strong>, je vous guide pas à pas. Des bases indispensables jusqu'aux techniques d'analyse financière avancées.
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-white mb-6">Toute ma méthode, du premier euro à l'analyse d'un bilan.</h2>
+                    <p class="text-slate-400 text-lg leading-relaxed mb-6">
+                        C'est la formation que j'aurais aimé trouver en 2022, quand je ne savais même pas ce qu'était un ETF. On part de zéro, et on finit par lire un rapport annuel, calculer un ROIC et estimer la valeur d'une entreprise.
                     </p>
-                    <ul class="space-y-4 mb-8">
-                        <li class="flex items-center text-slate-300">
-                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mr-3 text-sm">✓</span>
-                            7 Modules Complets
-                        </li>
-                        <li class="flex items-center text-slate-300">
-                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mr-3 text-sm">✓</span>
-                            +65 Chapitres avec Vidéos
-                        </li>
-                        <li class="flex items-center text-slate-300">
-                            <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mr-3 text-sm">✓</span>
-                            Méthode Quality Investing
-                        </li>
-                    </ul>
-                    <a href="formation.html" class="inline-block bg-white text-slate-900 font-bold px-8 py-4 rounded-xl hover:bg-slate-100 transition shadow-lg shadow-white/10">
-                        Accéder à la Formation ➔
-                    </a>
+                    <p class="text-slate-400 text-lg leading-relaxed mb-10">
+                        Au programme : <strong class="text-white">7 modules</strong>, plus de <strong class="text-white">65 chapitres en vidéo</strong>, des quiz, une fiche récap par module et des simulateurs.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="pricing.html" class="inline-flex justify-center bg-white text-slate-900 font-bold px-8 py-4 rounded-xl hover:bg-slate-100 transition shadow-lg shadow-white/10">Découvrir le programme</a>
+                        <a href="formation.html" class="inline-flex justify-center text-slate-300 hover:text-white font-semibold px-6 py-4 rounded-xl border border-slate-700 hover:border-slate-500 transition">Déjà inscrit ? Accéder</a>
+                    </div>
                 </div>
-                
+
                 <div class="lg:w-5/12 relative mt-12 lg:mt-0">
                     <div class="transform rotate-3 hover:rotate-0 hover:scale-105 transition duration-500 relative z-10">
-                        <img src="./media/Pub/Mockup Formation.png" alt="Formation L'Art du Quality Investing" class="rounded-2xl shadow-2xl border border-slate-700/50 w-full object-cover">
-                        
+                        <img src="./media/Pub/mockup-formation.webp" alt="Formation L'Art du Quality Investing" loading="lazy" class="rounded-2xl shadow-2xl border border-slate-700/50 w-full object-cover">
                         <div class="absolute -bottom-5 -left-5 sm:-bottom-6 sm:-left-8 bg-slate-900 border border-slate-700 p-4 rounded-xl shadow-2xl flex items-center gap-3 transform -rotate-3 hover:rotate-0 transition duration-300">
                             <div class="text-3xl bg-indigo-500/20 p-2 rounded-lg">💎</div>
                             <div>
@@ -206,25 +297,42 @@
                             </div>
                         </div>
                     </div>
-                    
                     <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-full bg-indigo-500/20 blur-3xl rounded-full -z-10"></div>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="py-24 bg-white border-t border-slate-100">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
-            <div class="text-center mb-16 max-w-3xl mx-auto">
+    <!-- ============ DÉMO ============ -->
+    <section class="py-24 bg-white">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="mb-12">
                 <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-4">
-                    Le Quality Investing n'est pas pour tout le monde.
+                    À quoi ressemble la formation, de l'intérieur.
                 </h2>
-                <p class="text-lg text-slate-600">
-                    Je ne vends pas de rêve, je partage une méthode mathématique et prouvée. Voici pour qui cette plateforme a été réellement conçue.
+                <p class="text-slate-500 max-w-2xl mx-auto text-lg">
+                    Pas de PDF oublié dans un dossier : chaque chapitre a sa vidéo, son quiz, et votre progression est sauvegardée.
                 </p>
             </div>
+            <div class="max-w-4xl mx-auto relative group">
+                <div class="absolute inset-0 bg-indigo-500/10 blur-3xl rounded-full scale-90 group-hover:scale-100 transition-transform duration-700"></div>
+                <div class="relative bg-slate-900 rounded-3xl p-1 shadow-2xl border border-slate-200 overflow-hidden">
+                    <video autoplay loop muted playsinline preload="metadata" class="w-full h-auto rounded-[1.4rem] block">
+                        <source src="./media/Pub/video-demo.mp4" type="video/mp4">
+                        Votre navigateur ne supporte pas la lecture de vidéos.
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
 
+    <!-- ============ POUR QUI ============ -->
+    <section class="py-24 bg-slate-50 border-t border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 max-w-3xl mx-auto">
+                <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-4">Soyons honnêtes : ce n'est pas pour tout le monde.</h2>
+                <p class="text-lg text-slate-600">Je ne vends pas de rêve. Si vous vous reconnaissez dans la colonne de gauche, vous perdrez votre temps ici, et je préfère vous le dire tout de suite.</p>
+            </div>
             <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
                 
                 <div class="bg-red-50/50 border border-red-100 rounded-3xl p-8 md:p-10 shadow-sm relative overflow-hidden group hover:border-red-200 transition duration-300">
@@ -278,17 +386,17 @@
                         </li>
                         <li class="flex items-start">
                             <span class="text-emerald-500 mr-3 mt-1 font-bold">✓</span>
-                            <span class="text-slate-700 leading-relaxed">Vous voulez une stratégie claire qui ne vous demande pas plus de <strong>30 minutes par mois</strong> de gestion.</span>
+                            <span class="text-slate-700 leading-relaxed">Vous êtes prêt à passer <strong>quelques heures à comprendre une entreprise</strong> avant d'y mettre un euro.</span>
                         </li>
                         <li class="flex items-start">
                             <span class="text-emerald-500 mr-3 mt-1 font-bold">✓</span>
-                            <span class="text-slate-700 leading-relaxed">Vous avez une vision long terme et comprenez la puissance phénoménale des <strong>intérêts composés</strong>.</span>
+                            <span class="text-slate-700 leading-relaxed">Vous avez une vision long terme et comprenez la force des <strong>intérêts composés</strong>.</span>
                         </li>
                     </ul>
                     
                     <div class="mt-10 relative z-10">
-                        <a href="formation.html" class="flex justify-center items-center w-full px-6 py-4 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg transform hover:-translate-y-0.5">
-                            Rejoindre le cercle des investisseurs Quality ➔
+                        <a href="pricing.html" class="flex justify-center items-center w-full px-6 py-4 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg transform hover:-translate-y-0.5">
+                            Découvrir la formation
                         </a>
                     </div>
                 </div>
@@ -297,96 +405,74 @@
         </div>
     </section>
 
-    <section class="py-20 bg-white">
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            
-            <div class="mb-12">
-                <h2 class="text-3xl font-heading font-bold text-slate-900 mb-4">
-                    Une expérience d'apprentissage <span class="text-indigo-600">immersive.</span>
-                </h2>
-                <p class="text-slate-500 max-w-2xl mx-auto">
-                    Accédez à une plateforme pensée pour votre progression : quiz interactifs, simulateurs exclusifs et suivi de vos modules en temps réel.
-                </p>
-            </div>
-
-            <div class="max-w-4xl mx-auto relative group">
-                <div class="absolute inset-0 bg-indigo-500/10 blur-3xl rounded-full scale-90 group-hover:scale-100 transition-transform duration-700"></div>
-                
-                <div class="relative bg-slate-900 rounded-3xl p-1 shadow-2xl border border-slate-200 overflow-hidden">
-                    <video autoplay loop muted playsinline class="w-full h-auto rounded-[1.4rem] display-block">
-                        <source src="./media/Pub/video-demo.mp4" type="video/mp4">
-                        Votre navigateur ne supporte pas la lecture de vidéos.
-                    </video>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-16 bg-slate-50">
+    <!-- ============ ESPACE MEMBRE ============ -->
+    <section class="py-24 bg-white">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="bg-white rounded-[2.5rem] border border-slate-200 shadow-xl overflow-hidden relative">
-                
-                <div class="absolute top-6 left-1/2 -translate-x-1/2 md:left-12 md:translate-x-0 inline-flex items-center px-4 py-1 rounded-full bg-indigo-600 text-white text-[9px] font-bold uppercase tracking-[0.2em] z-10">
-                    Accès Membre Privilège
-                </div>
-
                 <div class="grid lg:grid-cols-2 items-center gap-8 p-8 md:p-12">
-                    
                     <div class="text-center lg:text-left pt-4 lg:pt-0">
                         <h2 class="text-3xl md:text-4xl font-heading font-extrabold text-slate-900 leading-tight mb-6">
-                            Ne vous contentez pas de regarder les marchés. <br>
-                            <span class="text-indigo-600">Maîtrisez-les.</span>
+                            Mon portefeuille, <span class="sp-mark">ligne par ligne.</span>
                         </h2>
-                        
-                        <p class="text-base text-slate-600 mb-8 leading-relaxed text-justify max-w-lg mx-auto lg:mx-0">
-                            Rejoignez StocksPickeur et accédez à tout l'écosystème dont vous avez besoin pour piloter votre patrimoine avec la précision d'un professionnel.
+                        <p class="text-base text-slate-600 mb-8 leading-relaxed max-w-lg mx-auto lg:mx-0">
+                            Créez un compte (gratuit, sans carte bancaire) et vous voyez exactement ce que je détiens, à quel prix je l'ai payé, et chaque achat ou vente au moment où je le fais.
                         </p>
-
                         <div class="space-y-4 mb-10">
-                            <div class="flex items-center gap-3 justify-center lg:justify-start group">
-                                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                            <div class="flex items-center gap-3 justify-center lg:justify-start">
+                                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
                                 </div>
-                                <span class="text-slate-700 font-semibold italic text-sm">Composition exacte du Portefeuille en temps réel</span>
+                                <span class="text-slate-700 font-semibold text-sm">Composition exacte du portefeuille, en temps réel</span>
                             </div>
-                            <div class="flex items-center gap-3 justify-center lg:justify-start group">
-                                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                            <div class="flex items-center gap-3 justify-center lg:justify-start">
+                                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"></path></svg>
+                                </div>
+                                <span class="text-slate-700 font-semibold text-sm">Journal de tous mes achats et ventes</span>
+                            </div>
+                            <div class="flex items-center gap-3 justify-center lg:justify-start">
+                                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                                 </div>
-                                <span class="text-slate-700 font-semibold italic text-sm">Accès illimité aux analyses MoatPicks</span>
-                            </div>
-                            <div class="flex items-center gap-3 justify-center lg:justify-start group">
-                                <div class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a2 2 0 002 2h1a2 2 0 012 2v1a2 2 0 002 2 2 2 0 01-2 2h-1a2 2 0 00-2 2v1a2 2 0 01-2 2H11a2 2 0 01-2-2v-1a2 2 0 00-2-2H6a2 2 0 01-2-2v-1a2 2 0 00-2-2V9a2 2 0 012-2h1a2 2 0 002-2V4z"></path></svg>
-                                </div>
-                                <span class="text-slate-700 font-semibold italic text-sm">Utilisation complète du Calculateur de Fair Value</span>
+                                <span class="text-slate-700 font-semibold text-sm">Ma watchlist et mes prix cibles</span>
                             </div>
                         </div>
-
                         <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-                            <a href="account.html" class="px-8 py-4 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg transform hover:-translate-y-1 text-sm">
-                                Devenir Membre (Gratuit) ➔
-                            </a>
+                            <a href="login.html#inscription" class="px-8 py-4 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition shadow-lg transform hover:-translate-y-1 text-sm text-center">Créer mon compte gratuit</a>
                         </div>
                     </div>
-
                     <div class="relative mt-4 lg:mt-0 lg:scale-90 flex justify-center">
                         <div class="absolute inset-0 bg-indigo-600/10 blur-[80px] rounded-full"></div>
-                        <img src="./media/Pub/portfolio-performance.png" alt="Espace Membre StocksPickeur" class="relative z-10 rounded-2xl shadow-2xl border border-slate-100 transform rotate-1 hover:rotate-0 transition-transform duration-500 max-h-[350px] w-auto">
+                        <img src="./media/Pub/portfolio-performance.png" alt="Aperçu du portefeuille StocksPickeur" loading="lazy" class="relative z-10 rounded-2xl shadow-2xl border border-slate-100 transform rotate-1 hover:rotate-0 transition-transform duration-500 max-h-[350px] w-auto">
                     </div>
-
                 </div>
             </div>
         </div>
     </section>
 
-
-    <section class="py-20 bg-slate-50 border-t border-slate-200">
-        <div class="max-w-4xl mx-auto px-4 text-center">
-            <div class="w-16 h-16 bg-black text-white rounded-2xl flex items-center justify-center mx-auto mb-6 text-2xl">
-                𝕏
+    <!-- ============ NOUVEAU : DERNIERS ARTICLES (js/home-articles.js) ============ -->
+    <section id="home-articles" class="py-24 bg-slate-50 border-t border-slate-100 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-12 text-center md:text-left">
+                <div>
+                    <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900">Ce que j'ai écrit dernièrement</h2>
+                </div>
+                <a href="articles.html" class="font-bold text-indigo-600 hover:text-indigo-700">Voir tous les articles →</a>
             </div>
-            <h2 class="text-3xl font-bold text-slate-900 mb-4">Suivez mes mouvements en direct</h2>
+            <div id="home-articles-grid" class="grid md:grid-cols-3 gap-8"></div>
+        </div>
+    </section>
+
+    <!-- ============ RÉSEAUX ============ -->
+    <section class="py-20 bg-white border-t border-slate-100">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <div class="flex justify-center -space-x-3 mb-6">
+                <div class="w-14 h-14 bg-black text-white rounded-2xl flex items-center justify-center text-2xl ring-4 ring-white rotate-[-6deg]">𝕏</div>
+                <div class="w-14 h-14 bg-gradient-to-br from-amber-500 via-pink-500 to-purple-600 text-white rounded-2xl flex items-center justify-center ring-4 ring-white rotate-[6deg]">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>
+                </div>
+            </div>
+            <h2 class="text-3xl font-heading font-bold text-slate-900 mb-4">Je poste presque tous les jours</h2>
             <p class="text-lg text-slate-600 mb-8">
                 Je partage mes réflexions, mes achats/ventes et l'actualité des entreprises de qualité au quotidien sur X, et mes graphiques chaque semaine sur Instagram.
             </p>
@@ -403,147 +489,78 @@
         </div>
     </section>
 
-    <section class="py-24 bg-white">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-heading font-bold text-slate-900 mb-12 text-center">Questions Fréquentes</h2>
-            
-            <div class="space-y-4">
-                <details class="group bg-slate-50 p-6 rounded-2xl border border-slate-100 cursor-pointer transition open:bg-white open:shadow-lg open:ring-1 open:ring-slate-900/5">
-                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">
-                        Combien d'argent faut-il pour commencer ?
-                        <span class="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p class="text-slate-600 mt-4 leading-relaxed">
-                        Contrairement aux idées reçues, la Bourse n'est pas réservée aux riches. Vous pouvez commencer avec <strong>10€ ou 50€</strong>. Grâce aux courtiers modernes (comme Trade Republic), l'investissement est accessible à tous.
-                    </p>
-                </details>
-
-                <details class="group bg-slate-50 p-6 rounded-2xl border border-slate-100 cursor-pointer transition open:bg-white open:shadow-lg open:ring-1 open:ring-slate-900/5">
-                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">
-                        Est-ce que c'est risqué ?
-                        <span class="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p class="text-slate-600 mt-4 leading-relaxed">
-                        Tout investissement comporte des risques. Cependant, la stratégie Quality Investing vise à réduire ce risque en sélectionnant uniquement des entreprises rentables, leaders mondiaux, avec un historique solide. C'est l'approche "bon père de famille" dynamique.
-                    </p>
-                </details>
-
-                <details class="group bg-slate-50 p-6 rounded-2xl border border-slate-100 cursor-pointer transition open:bg-white open:shadow-lg open:ring-1 open:ring-slate-900/5">
-                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">
-                        Dois-je y passer mes journées ?
-                        <span class="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p class="text-slate-600 mt-4 leading-relaxed">
-                        Non ! C'est la différence entre le Trading et l'Investissement. Une fois vos entreprises sélectionnées, <strong>30 minutes par mois</strong> suffisent.
-                    </p>
-                </details>
-
-                <details class="group bg-slate-50 p-6 rounded-2xl border border-slate-100 cursor-pointer transition open:bg-white open:shadow-lg open:ring-1 open:ring-slate-900/5">
-                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">
-                        Pourquoi pas juste un ETF ?
-                        <span class="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p class="text-slate-600 mt-4 leading-relaxed">
-                        Les ETF sont excellents. Mais le Stock Picking permet de viser une performance supérieure au marché et de choisir éthiquement les entreprises dont vous voulez être propriétaire.
-                    </p>
-                </details>
-
-                 <details class="group bg-slate-50 p-6 rounded-2xl border border-slate-100 cursor-pointer transition open:bg-white open:shadow-lg open:ring-1 open:ring-slate-900/5">
-                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">
-                        Tes performances sont-elles réelles ?
-                        <span class="transition group-open:rotate-180">
-                            <svg fill="none" height="24" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg>
-                        </span>
-                    </summary>
-                    <p class="text-slate-600 mt-4 leading-relaxed">
-                        Transparence totale. Vous pouvez consulter l'évolution exacte de mon patrimoine, mes gains et mes pertes mois par mois sur la page <a href="portfolio.html" class="text-indigo-600 font-bold hover:underline">Portefeuille</a>.
-                    </p>
-                </details>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-20 bg-indigo-900 text-white">
+    <!-- ============ PARRAINAGE ============ -->
+    <section class="py-20 bg-slate-900 text-white border-t border-slate-800">
         <div class="max-w-4xl mx-auto px-4 text-center">
-            <h3 class="text-2xl font-bold mb-6">Soutenez le projet StocksPickeur 🤝</h3>
-            <p class="text-indigo-200 mb-10 max-w-2xl mx-auto">
+            <h2 class="text-2xl font-heading font-bold mb-6">Soutenez le projet StocksPickeur 🤝</h2>
+            <p class="text-slate-300 mb-10 max-w-2xl mx-auto">
                 Si vous appréciez le contenu et souhaitez commencer à investir, utiliser mes liens de parrainage m'aide à maintenir le site et vous offre un bonus de bienvenue.
             </p>
-            
             <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <a href="https://refnocode.trade.re/43w4mtm9" target="_blank" class="flex items-center justify-center px-6 py-4 bg-white text-slate-900 rounded-xl font-bold hover:bg-slate-100 transition shadow-lg">
-                    <span class="mr-2">📈</span> Ouvrir compte Trade Republic
+                <a href="https://refnocode.trade.re/43w4mtm9" target="_blank" rel="noopener sponsored" class="flex items-center justify-center px-6 py-4 bg-white text-slate-900 rounded-xl font-bold hover:bg-slate-100 transition shadow-lg">
+                    <span class="mr-2">📈</span> Ouvrir un compte Trade Republic
                 </a>
-                <a href="https://www.degiro.fr/parrainage/invitez-vos-amis?id=CA381306&utm_source=mgm" target="_blank" class="flex items-center justify-center px-6 py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-lg border border-blue-500">
-                    <span class="mr-2">💼</span> Ouvrir compte Degiro
+                <a href="https://www.degiro.fr/parrainage/invitez-vos-amis?id=CA381306&utm_source=mgm" target="_blank" rel="noopener sponsored" class="flex items-center justify-center px-6 py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-lg border border-blue-500">
+                    <span class="mr-2">💼</span> Ouvrir un compte Degiro
                 </a>
             </div>
+            <p class="text-xs text-slate-400 mt-6">Liens affiliés : je peux percevoir une commission, sans surcoût pour vous.</p>
         </div>
     </section>
 
-    <section class="py-24 bg-white border-t border-slate-100 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-3xl mx-auto mb-16">
-                <div class="inline-flex items-center px-3 py-1 rounded-full border border-indigo-100 bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wide mb-4">
-                    Analyses Fondamentales
-                </div>
-                <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900 mt-2 mb-6">
-                    Dans les coulisses des <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-emerald-500">meilleures entreprises.</span>
-                </h2>
-                <p class="text-lg text-slate-600 leading-relaxed mb-8">
-                    Découvrez <strong>MoatPicks</strong> : mes analyses approfondies des leaders mondiaux. Je décortique pour vous leurs modèles économiques, leurs avantages concurrentiels (Moats), leurs risques et ma valorisation (Fair Value). 
-                </p>
-                <a href="moatpicks.html" class="inline-flex items-center justify-center px-8 py-4 border border-slate-200 shadow-sm text-base font-bold rounded-xl text-slate-900 bg-white hover:bg-slate-50 transition transform hover:-translate-y-1">
-                    Lire mes thèses d'investissement ➔
-                </a>
-            </div>
-
-            <style>
-                @keyframes scroll {
-                    0% { transform: translateX(0); }
-                    /* On se déplace de -50% car la div contient 2 fois la liste des logos */
-                    100% { transform: translateX(-50%); } 
-                }
-                .animate-infinite-scroll {
-                    animation: scroll 40s linear infinite;
-                    width: max-content;
-                }
-                .animate-infinite-scroll:hover {
-                    animation-play-state: paused; /* Met le défilement en pause au survol */
-                }
-            </style>
-            
-            <div class="relative w-full overflow-hidden mt-8">
-                <div class="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-white to-transparent z-10 pointer-events-none"></div>
-                <div class="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none"></div>
-                
-                <div class="flex animate-infinite-scroll items-center gap-16 md:gap-24 px-8">
-                    
-                    <img src="./media/Stocks-Logo/MSFT.png" alt="Microsoft" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/ASML.png" alt="ASML" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/V.png" alt="Visa" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/MA.png" alt="Mastercard" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/NVDA.png" alt="Nvidia" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/GOOGL.png" alt="Google" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/TSM.png" alt="TSMC" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    
-                    <img src="./media/Stocks-Logo/MSFT.png" alt="Microsoft" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/ASML.png" alt="ASML" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/V.png" alt="Visa" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/MA.png" alt="Mastercard" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/NVDA.png" alt="Nvidia" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/GOOGL.png" alt="Google" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                    <img src="./media/Stocks-Logo/TSM.png" alt="TSMC" class="h-10 md:h-12 w-auto object-contain filter grayscale opacity-40 hover:grayscale-0 hover:opacity-100 transition duration-300">
-                
-                </div>
+    <!-- ============ FAQ ============ -->
+    <section class="py-24 bg-slate-50 border-t border-slate-100">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-3xl md:text-4xl font-heading font-bold text-slate-900 mb-12 text-center">Questions fréquentes</h2>
+            <div class="space-y-4" id="home-faq">
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Qui se cache derrière StocksPickeur ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">Moi, Arthur : un étudiant belge en informatique qui investit depuis 2022 et pratique le Quality Investing. J'ai codé tout le site moi-même. Mon parcours complet est sur la page <a href="about.html" class="text-indigo-600 font-bold hover:underline">À propos</a>.</p>
+                </details>
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Combien d'argent faut-il pour commencer ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed"></path></svg>
+                        </span>
+                    </summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">
+                        Contrairement aux idées reçues, la Bourse n'est pas réservée aux riches. Vous pouvez commencer avec <strong>10€ ou 50€</strong>. Grâce aux courtiers modernes (comme Trade Republic), l'investissement est accessible à tous.</p>
+                </details>
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Est-ce que c'est risqué ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed"></path></svg>
+                        </span>
+                    </summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">
+                        Tout investissement comporte des risques. Cependant, la stratégie Quality Investing vise à réduire ce risque en sélectionnant uniquement des entreprises rentables, leaders mondiaux, avec un historique solide. C'est l'approche "bon père de famille" dynamique.</p>
+                </details>
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Dois-je y passer mes journées ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed"></path></svg>
+                        </span>
+                    </summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">
+                        Non. C'est toute la différence entre trader et investir. Une fois vos entreprises choisies, il suffit de lire leurs résultats chaque trimestre et de garder la tête froide.</p>
+                </details>
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Pourquoi pas juste un ETF ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed"></path></svg>
+                        </span>
+                    </summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">
+                        Les ETF sont excellents. Mais le Stock Picking permet de viser une performance supérieure au marché et de choisir éthiquement les entreprises dont vous voulez être propriétaire.</p>
+                </details>
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Tes performances sont-elles réelles ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed"></path></svg>
+                        </span>
+                    </summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">
+                        Transparence totale. Vous pouvez consulter l'évolution exacte de mon patrimoine, mes gains, mes pertes et chacun de mes mouvements sur la page <a href="portfolio.html" class="text-indigo-600 font-bold hover:underline">Portefeuille</a>.</p>
+                </details>
+                <details class="group bg-white p-6 rounded-2xl border border-slate-200 cursor-pointer transition open:shadow-lg open:ring-1 open:ring-slate-900/5">
+                    <summary class="flex justify-between items-center font-bold text-slate-900 list-none">Le suivi du portefeuille est-il vraiment gratuit ?<span class="transition group-open:rotate-180 text-slate-400 shrink-0 ml-4"><svg fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" viewBox="0 0 24 24" width="24"><path d="M6 9l6 6 6-6"></path></svg></span></summary>
+                    <p class="text-slate-600 mt-4 leading-relaxed">Oui. Il suffit de <a href="login.html#inscription" class="text-indigo-600 font-bold hover:underline">créer un compte gratuit</a>, sans carte bancaire, pour voir mes positions, mon journal des mouvements et ma watchlist. Seule la formation est payante.</p>
+                </details>
             </div>
         </div>
     </section>
@@ -574,15 +591,6 @@
     <footer id="site-footer" class="bg-slate-950 py-12 border-t border-slate-900"></footer>
 
     <script>
-        // Sélectionne le bouton hamburger et le menu mobile
-        const btn = document.getElementById('mobile-menu-btn');
-        const menu = document.getElementById('mobile-menu');
-
-        // Ajoute un événement au clic
-        btn.addEventListener('click', () => {
-            // "toggle" ajoute la classe si elle n'y est pas, ou l'enlève si elle y est
-            menu.classList.toggle('hidden');
-        });
         // Les chiffres clés (performance, expérience, lignes, critères) sont chargés par js/home-stats.js
         // --- GESTION DE LA POP-UP PORTFOLIO ---
         const popup = document.getElementById('portfolio-popup');
@@ -606,7 +614,8 @@
 
             // Astuce de pro : on vérifie si l'utilisateur est déconnecté 
             // en regardant si le bouton du menu contient toujours le mot "Connexion"
-            const isLoggedOut = authBtnText && authBtnText.innerText.includes('Connexion');
+            const isLoggedOut = !document.documentElement.classList.contains('sp-logged-in');
+            if (document.getElementById('sp-cookie')) return; // pas par-dessus le bandeau cookies
 
             // Si déconnecté, on calcule le scroll
             if (isLoggedOut && popup) {
@@ -623,6 +632,7 @@
     </script>
 <script type="module" src="./js/auth-guard.js"></script>
 <script type="module" src="./js/home-stats.js"></script>
+<script type="module" src="./js/home-articles.js"></script>
 
     <script>
     if ('serviceWorker' in navigator) {

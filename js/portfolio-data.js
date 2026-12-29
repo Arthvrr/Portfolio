@@ -157,7 +157,7 @@ function fieldsGrid(fields, source, store, cols = "md:grid-cols-5") {
 function setupEditor(existing, transactions = []) {
     const openBtn = el("button", { type: "button",
         text: existing ? "✏️ Modifier le portefeuille" : "☁️ Créer les données dans Firestore",
-        class: "fixed bottom-6 right-6 z-50 bg-indigo-600 text-white font-bold px-5 py-3 rounded-full shadow-lg hover:bg-indigo-500" });
+        style: "right: max(1.5rem, calc((100vw - 80rem) / 2 + 2rem))", class: "fixed bottom-6 z-50 bg-indigo-600 text-white font-bold px-5 py-3 rounded-full shadow-lg hover:bg-indigo-500" });
     document.body.appendChild(openBtn);
     let overlay = null;
     openBtn.addEventListener("click", () => {

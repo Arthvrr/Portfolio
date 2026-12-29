@@ -7,7 +7,9 @@ document.head.appendChild(style);
 // (meilleur temps de chargement, et Google voit le contenu).
 const SP_PATH = window.location.pathname;
 const SP_GATED = SP_PATH.includes('formation') || SP_PATH.endsWith('portfolio.html') || SP_PATH.endsWith('account.html');
-if (SP_GATED) document.body.classList.add('auth-loading');
+// Si la page a son propre écran de chargement (portfolio.html), on le laisse visible et on masque seulement le reste
+const SP_HAS_LOADER = !!document.getElementById('sp-page-loader');
+if (SP_GATED) document.body.classList.add(SP_HAS_LOADER ? 'auth-loading-soft' : 'auth-loading');
 
 import { auth, db, doc, getDoc, collection, query, where, getDocs, onAuthStateChanged, storage, ref, getDownloadURL } from './firebase-config.js';
 
@@ -88,6 +90,8 @@ onAuthStateChanged(auth, async (user) => {
 // --- FONCTIONS UTILITAIRES ---
 function revealPage() { 
     document.body.classList.remove('auth-loading'); 
+    // Avec un écran de chargement, la page n'apparaît qu'une fois les données calculées (SP_loader.done)
+    if (window.SP_loader) window.SP_loader.step('Chargement de vos données…', 30);
     document.body.classList.add('auth-loaded'); 
 }
 

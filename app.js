@@ -357,13 +357,72 @@ var SP_DEFAULT_DATA = exportPortfolioData();
 
 //FONCTIONS 
 
+// ---------------------------------------------------------------------------------
+// CACHE NAVIGATEUR DES DONNÉES DE MARCHÉ (localStorage)
+// - moins de 15 min : on réutilise le cache, aucun appel réseau (rechargement instantané)
+// - plus vieux mais du même jour : on affiche le cache tout de suite, on rafraîchit en
+//   arrière-plan, puis on propose « Actualiser » quand les nouveaux cours sont prêts
+// - jour différent : on recharge tout normalement
+// Les PER bougent peu : ils restent valables toute la journée.
+// ---------------------------------------------------------------------------------
+const SP_CACHE_FRESH_MS = 15 * 60 * 1000;
+const SP_CACHE_PREFIX = 'sp-cache:';
+let SP_staleRefreshes = [];
+function SP_sameDay(t) { const a = new Date(t), b = new Date(); return a.toDateString() === b.toDateString(); }
+function SP_cacheRead(url) {
+    try { const c = JSON.parse(localStorage.getItem(SP_CACHE_PREFIX + url)); return c && SP_sameDay(c.t) ? c : null; }
+    catch (e) { return null; }
+}
+async function SP_fetchAndStore(url, isValid) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json();
+    if (isValid(data)) { try { localStorage.setItem(SP_CACHE_PREFIX + url, JSON.stringify({ t: Date.now(), data })); } catch (e) {} }
+    return data;
+}
+window.SP_cachedJSON = async function (url, { isValid = () => true, freshMs = SP_CACHE_FRESH_MS } = {}) {
+    const c = SP_cacheRead(url);
+    if (c && Date.now() - c.t < freshMs) return c.data;
+    if (c) {
+        // Données du jour mais un peu anciennes : affichées tout de suite, rafraîchies en arrière-plan
+        SP_staleRefreshes.push(SP_fetchAndStore(url, isValid).catch(() => null));
+        window.SP_cacheTime = Math.min(window.SP_cacheTime || Infinity, c.t);
+        return c.data;
+    }
+    return SP_fetchAndStore(url, isValid);
+};
+// Nettoie les entrées des jours précédents
+try { Object.keys(localStorage).filter(k => k.startsWith(SP_CACHE_PREFIX)).forEach(k => { try { if (!SP_sameDay(JSON.parse(localStorage.getItem(k)).t)) localStorage.removeItem(k); } catch (e) { localStorage.removeItem(k); } }); } catch (e) {}
+
+// Petit bandeau « Cours de HH:MM » + bouton Actualiser quand des cours plus récents sont prêts
+function SP_showCacheNotice() {
+    if (!window.SP_cacheTime || window.SP_cacheTime === Infinity || !SP_staleRefreshes.length) return;
+    const hhmm = new Date(window.SP_cacheTime).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });
+    const bar = document.createElement('div');
+    bar.id = 'sp-cache-notice';
+    bar.setAttribute('role', 'status');
+    bar.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-slate-900 text-white text-sm font-medium pl-4 pr-2 py-2 rounded-full shadow-xl';
+    bar.innerHTML = `<span>Cours de ${hhmm}, mise à jour en cours…</span>`;
+    document.body.appendChild(bar);
+    Promise.all(SP_staleRefreshes).then(() => {
+        bar.innerHTML = '';
+        const t = document.createElement('span'); t.textContent = 'Des cours plus récents sont disponibles.';
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Actualiser';
+        b.className = 'bg-white text-slate-900 font-bold px-3 py-1 rounded-full hover:bg-slate-100';
+        b.addEventListener('click', () => location.reload());
+        const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label', 'Fermer');
+        x.className = 'text-slate-400 hover:text-white px-2';
+        x.addEventListener('click', () => bar.remove());
+        bar.append(t, b, x);
+    });
+}
+
 //Obtenir le taux de change Dollar-Euro avec ExchangeRate
 // (pas de clé nécessaire pour cette API)
 
 async function getExchangeRate() {
     try {
-        const response = await fetch(`https://api.exchangerate-api.com/v4/latest/USD`);
-        const data = await response.json();
+        const data = await SP_cachedJSON(`https://api.exchangerate-api.com/v4/latest/USD`, { isValid: d => d && d.rates && d.rates.EUR });
         
         if (data && data.rates && data.rates.EUR) {
             const exchangeRate = data.rates.EUR;
@@ -383,8 +442,7 @@ const MARKET_API = 'https://stockspickeur-api.onrender.com/api';
 // Fonction pour récupérer le prix de l'action
 async function getStockPrice(symbol, index) {
     try {
-        const response = await fetch(`${MARKET_API}/quote?symbol=${encodeURIComponent(symbol)}`);
-        const data = await response.json();
+        const data = await SP_cachedJSON(`${MARKET_API}/quote?symbol=${encodeURIComponent(symbol)}`, { isValid: d => d && d.price });
 
         // Vérifier si les données ont été récupérées avec succès
         if (data.price) {
@@ -404,8 +462,7 @@ async function getStockPrice(symbol, index) {
 let spyPromise = null;
 function getSPYPrices() {
     if (!spyPromise) {
-        spyPromise = fetch(`${MARKET_API}/spy`)
-            .then(r => r.ok ? r.json() : { current: null, startOfYear: null })
+        spyPromise = SP_cachedJSON(`${MARKET_API}/spy`, { isValid: d => d && d.current })
             .catch(error => {
                 console.error('Erreur SPY :', error);
                 return { current: null, startOfYear: null };
@@ -427,8 +484,8 @@ async function getStartSPYPrice() {
 // Fonction pour récupérer le PE ratio de l'action
 async function getPERatio(symbol, index) {
     try {
-        const response = await fetch(`${MARKET_API}/pe?symbol=${encodeURIComponent(symbol)}`);
-        const data = await response.json();
+        // Le PER bouge peu : valable toute la journée
+        const data = await SP_cachedJSON(`${MARKET_API}/pe?symbol=${encodeURIComponent(symbol)}`, { isValid: d => d && d.pe, freshMs: 24 * 3600 * 1000 });
 
         // Vérifier si les données ont été récupérées avec succès
         if (data.pe) {
@@ -3399,6 +3456,7 @@ async function main() {
 
     // Cours, taux de change, PER et S&P 500 sont chargés en même temps
     const [, exchangeRate] = await Promise.all([getAllStockPrices(), getExchangeRate(), getAllPERatios(), getSPYPrices()]);
+    window.SP_loader && window.SP_loader.step('Calcul des performances et des graphiques…', 90);
 
     const currentPrice = await getCurrentSPYPrice("SPY");
     //console.log("Current SPY price:", currentPrice);
@@ -3566,7 +3624,12 @@ window.SP_runPortfolio = function (data) {
         try { applyPortfolioData(data); }
         catch (e) { console.error('Données Firestore invalides, valeurs par défaut utilisées :', e); }
     }
-    main();
+    window.SP_loader && window.SP_loader.step('Récupération des cours en direct…', 75);
+    // L'écran de chargement disparaît quand tout est dessiné (ou en cas d'erreur, pour ne jamais bloquer la page)
+    Promise.resolve()
+        .then(main)
+        .catch(e => console.error('Erreur pendant le calcul du portefeuille :', e))
+        .finally(() => { window.SP_loader && window.SP_loader.done(); SP_showCacheNotice(); });
 };
 // Secours : si le module Firestore ne répond pas en 8 s, on affiche les valeurs par défaut.
 setTimeout(() => window.SP_runPortfolio(null), 8000);
