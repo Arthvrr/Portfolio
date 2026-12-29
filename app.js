@@ -263,6 +263,7 @@ function exportPortfolioData() {
         cash: CashOnHand,
         current: SP_current,
         settings: SP_settings,
+        goals: SP_getGoals(),
         positions: tickerOfShares.map((t, i) => ({
             ticker: t,
             shares: numberOfShares[i],
@@ -311,6 +312,7 @@ function applyPortfolioData(d) {
     cashCell.textContent = fmtEUR(CashOnHand);
     Object.assign(SP_current, d.current || {});
     Object.assign(SP_settings, d.settings || {});
+    if (Array.isArray(d.goals) && d.goals.length) SP_goals = d.goals;
 
     const p = d.positions || [];
     tickerOfShares = p.map(x => x.ticker);
@@ -369,16 +371,32 @@ const SP_CACHE_FRESH_MS = 15 * 60 * 1000;
 const SP_CACHE_PREFIX = 'sp-cache:';
 let SP_staleRefreshes = [];
 function SP_sameDay(t) { const a = new Date(t), b = new Date(); return a.toDateString() === b.toDateString(); }
-function SP_cacheRead(url) {
-    try { const c = JSON.parse(localStorage.getItem(SP_CACHE_PREFIX + url)); return c && SP_sameDay(c.t) ? c : null; }
+function SP_cacheRead(url, anyDay = false) {
+    try { const c = JSON.parse(localStorage.getItem(SP_CACHE_PREFIX + url)); return c && (anyDay || SP_sameDay(c.t)) ? c : null; }
     catch (e) { return null; }
 }
+const SP_wait = ms => new Promise(r => setTimeout(r, ms));
+// Le serveur gratuit renvoie parfois une erreur pendant son réveil (502/503, ou une page sans CORS) :
+// on réessaie 3 fois, puis on se rabat sur le dernier cours connu, même d'un jour précédent.
 async function SP_fetchAndStore(url, isValid) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    if (isValid(data)) { try { localStorage.setItem(SP_CACHE_PREFIX + url, JSON.stringify({ t: Date.now(), data })); } catch (e) {} }
-    return data;
+    let lastErr;
+    for (const delay of [0, 3000, 6000, 10000]) {
+        if (delay) await SP_wait(delay);
+        try {
+            const r = await fetch(url);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const data = await r.json();
+            if (isValid(data)) {
+                try { localStorage.setItem(SP_CACHE_PREFIX + url, JSON.stringify({ t: Date.now(), data })); } catch (e) {}
+                return data;
+            }
+            lastErr = new Error('Réponse incomplète : ' + JSON.stringify(data).slice(0, 120));
+        } catch (e) { lastErr = e; }
+    }
+    const old = SP_cacheRead(url, true);
+    if (old) { console.warn('Cours indisponible, dernier cours connu utilisé :', url); window.SP_usedFallback = true; window.SP_cacheTime = Math.min(window.SP_cacheTime || Infinity, old.t); return old.data; }
+    console.error('Échec définitif :', url, lastErr);
+    throw lastErr;
 }
 window.SP_cachedJSON = async function (url, { isValid = () => true, freshMs = SP_CACHE_FRESH_MS } = {}) {
     const c = SP_cacheRead(url);
@@ -391,11 +409,23 @@ window.SP_cachedJSON = async function (url, { isValid = () => true, freshMs = SP
     }
     return SP_fetchAndStore(url, isValid);
 };
-// Nettoie les entrées des jours précédents
-try { Object.keys(localStorage).filter(k => k.startsWith(SP_CACHE_PREFIX)).forEach(k => { try { if (!SP_sameDay(JSON.parse(localStorage.getItem(k)).t)) localStorage.removeItem(k); } catch (e) { localStorage.removeItem(k); } }); } catch (e) {}
+// Nettoie les entrées de plus de 7 jours (les plus récentes servent de secours si le serveur ne répond pas)
+try { Object.keys(localStorage).filter(k => k.startsWith(SP_CACHE_PREFIX)).forEach(k => { try { if (Date.now() - JSON.parse(localStorage.getItem(k)).t > 7 * 864e5) localStorage.removeItem(k); } catch (e) { localStorage.removeItem(k); } }); } catch (e) {}
 
 // Petit bandeau « Cours de HH:MM » + bouton Actualiser quand des cours plus récents sont prêts
 function SP_showCacheNotice() {
+    if (window.SP_usedFallback && window.SP_cacheTime) {
+        const when = new Date(window.SP_cacheTime).toLocaleString('fr-BE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        const bar = document.createElement('div');
+        bar.setAttribute('role', 'status');
+        bar.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-amber-500 text-slate-900 text-sm font-semibold pl-4 pr-2 py-2 rounded-full shadow-xl';
+        const t = document.createElement('span'); t.textContent = `Serveur des cours indisponible : derniers cours connus (${when}).`;
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Réessayer';
+        b.className = 'bg-slate-900 text-white font-bold px-3 py-1 rounded-full';
+        b.addEventListener('click', () => location.reload());
+        bar.append(t, b); document.body.appendChild(bar);
+        return;
+    }
     if (!window.SP_cacheTime || window.SP_cacheTime === Infinity || !SP_staleRefreshes.length) return;
     const hhmm = new Date(window.SP_cacheTime).toLocaleTimeString('fr-BE', { hour: '2-digit', minute: '2-digit' });
     const bar = document.createElement('div');
@@ -3557,15 +3587,13 @@ async function main() {
     calculateFutureDividends();
 
 
-    //REMPLIR BARRES DE PROGRESSION
-    const setText = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
-    setText('goal-wallet-label', fmtEUR(SP_current.walletGoal).replace(',00', ''));
-    setText('goal-div-label', fmtEUR(SP_current.dividendGoal).replace(',00', ''));
-    setText('goal-div-year', SP_current.year || years[years.length - 1]);
-    setText('goal-wallet-detail', `${fmtEUR(totalWallet)} sur ${fmtEUR(SP_current.walletGoal)}`);
-    setText('goal-div-detail', `${fmtEUR(tempDividendReceived)} nets reçus`);
-    fillFirstProgressBar(totalWallet, SP_current.walletGoal);
-    fillSecondProgressBar(tempDividendReceived, SP_current.dividendGoal);
+    //REMPLIR LES 2 OBJECTIFS (choisis dans « Modifier le portefeuille », voir SP_GOAL_METRICS)
+    SP_renderGoals({
+        totalWallet, finalValue, diffEuro, diffPercent,
+        yearReturnEuro: tempReturnEuro, yearReturnPct: tempReturnPercent,
+        dividendsYear: tempDividendReceived, dividendsTotal: Number(totalDividendReceived),
+        annualDividend: totalDividend, yieldWallet: yieldOfWallet, spyReturn
+    });
 
 
     //DESSINER GRAPHES
@@ -3613,6 +3641,172 @@ async function main() {
     draw43(TransactionsAmountPerType);
     draw44(TSMCotation);
 
+}
+
+
+// ===================================================================================
+// OBJECTIFS (2 barres de progression configurables)
+// ===================================================================================
+var SP_goals = null; // [{ metric, target }, { metric, target }] lu depuis Firestore (portfolio/main.goals)
+
+function SP_getGoals() {
+    if (Array.isArray(SP_goals) && SP_goals.length >= 2) return SP_goals.slice(0, 2);
+    // Ancien format : objectif portefeuille + objectif dividendes dans « current »
+    return [
+        { metric: 'walletValue', target: Number(SP_current.walletGoal) || 50000 },
+        { metric: 'dividendsYear', target: Number(SP_current.dividendGoal) || 100 }
+    ];
+}
+
+const SP_hist = (arr) => ({ labels: years.slice(-arr.length), data: arr.slice() });
+const SP_GOAL_METRICS = {
+    walletValue:    { label: 'Valorisation totale du portefeuille', short: 'Valorisation', unit: '€', value: c => c.totalWallet, history: () => SP_hist(walletEndYear), projection: 'compound',
+                      help: 'Valeur des actions + cash disponible, aux cours actuels.' },
+    stocksValue:    { label: 'Valeur des actions', short: 'Valeur des actions', unit: '€', value: c => c.finalValue, projection: 'compound',
+                      help: 'Valeur de marché des positions, hors cash.' },
+    returnEuro:     { label: 'Gain total (plus-values + dividendes)', short: 'Gain total', unit: '€', value: c => c.diffEuro,
+                      help: 'Valeur totale du portefeuille moins tout ce qui a été investi depuis le début.' },
+    returnPct:      { label: 'Performance totale en %', short: 'Performance totale', unit: '%', value: c => c.diffPercent,
+                      help: 'Gain total divisé par le total investi.' },
+    yearReturnEuro: { label: 'Retour en € sur l\u2019année en cours', short: 'Retour € {year}', unit: '€', value: c => c.yearReturnEuro, history: () => SP_hist(annualReturnEuro), projection: 'pace',
+                      help: 'Gain de l\u2019année : valeur actuelle moins (valeur au 1er janvier + versements de l\u2019année).' },
+    yearReturnPct:  { label: 'Retour en % sur l\u2019année en cours', short: 'Retour % {year}', unit: '%', value: c => c.yearReturnPct, history: () => SP_hist(annualReturnPercent),
+                      help: 'Performance de l\u2019année, versements de l\u2019année inclus dans la base.' },
+    beatSP500:      { label: 'Écart avec le S&P 500 cette année', short: 'Écart vs S&P 500', unit: 'pts', value: c => c.yearReturnPct - (Number(c.spyReturn) || 0),
+                      history: () => ({ labels: years.slice(-annualReturnPercent.length), data: annualReturnPercent.map((v, i) => +(v - (annualMarketReturnPercent[i] || 0)).toFixed(2)) }),
+                      help: 'Performance du portefeuille moins celle du S&P 500 depuis le 1er janvier, en points de %.' },
+    dividendsYear:  { label: 'Dividendes nets reçus sur l\u2019année en cours', short: 'Dividendes nets {year}', unit: '€', value: c => c.dividendsYear, history: () => SP_hist(annualDividendReceived), projection: 'pace',
+                      help: 'Dividendes réellement encaissés depuis le 1er janvier, après retenue à la source.' },
+    dividendsTotal: { label: 'Dividendes nets reçus depuis le début', short: 'Dividendes cumulés', unit: '€', value: c => c.dividendsTotal,
+                      history: () => { let s = 0; return { labels: years.slice(-annualDividendReceived.length), data: annualDividendReceived.map(v => +(s += v).toFixed(2)) }; },
+                      help: 'Somme de tous les dividendes nets encaissés depuis l\u2019ouverture du portefeuille.' },
+    annualDividend: { label: 'Dividendes bruts attendus sur 12 mois', short: 'Dividendes annuels', unit: '€', value: c => c.annualDividend,
+                      help: 'Ce que les positions actuelles verseront sur un an, aux dividendes actuels.' },
+    yieldWallet:    { label: 'Rendement du portefeuille', short: 'Rendement', unit: '%', value: c => c.yieldWallet,
+                      help: 'Dividendes annuels attendus divisés par la valeur du portefeuille.' },
+    totalInvested:  { label: 'Total investi depuis le début', short: 'Total investi', unit: '€', value: () => totalInvested, history: () => SP_hist(annualInvested),
+                      help: 'Somme de tous les versements nets sur le compte.' },
+    investedYear:   { label: 'Montant investi sur l\u2019année en cours', short: 'Investi en {year}', unit: '€', value: () => Number(SP_current.invested) || 0, projection: 'pace',
+                      help: 'Versements effectués depuis le 1er janvier.' },
+    cashPct:        { label: 'Part du portefeuille en cash', short: 'Part en cash', unit: '%', value: c => c.totalWallet ? CashOnHand / c.totalWallet * 100 : 0,
+                      help: 'Cash disponible divisé par la valorisation totale.' },
+    positions:      { label: 'Nombre de positions', short: 'Positions', unit: '', value: () => tickerOfShares.length,
+                      help: 'Nombre d\u2019entreprises détenues actuellement.' }
+};
+window.SP_GOAL_METRICS = SP_GOAL_METRICS;
+
+function SP_fmtGoal(v, unit, signed = false) {
+    const n = Number(v) || 0;
+    if (unit === '€') return (signed && n > 0 ? '+' : '') + fmtEUR(n).replace(',00 €', ' €');
+    if (unit === '%') return fmtPct(n, signed);
+    if (unit === 'pts') return (n > 0 ? '+' : '') + n.toLocaleString('fr-BE', { maximumFractionDigits: 2 }) + ' pts';
+    return n.toLocaleString('fr-BE', { maximumFractionDigits: 2 });
+}
+function SP_goalTitle(m) { return m.short.replace('{year}', SP_current.year || years[years.length - 1]); }
+let SP_goalCtx = null;
+
+function SP_renderGoals(ctx) {
+    SP_goalCtx = ctx;
+    SP_getGoals().forEach((g, n) => {
+        const m = SP_GOAL_METRICS[g.metric] || SP_GOAL_METRICS.walletValue;
+        const v = Number(m.value(ctx)) || 0, target = Number(g.target) || 1;
+        const pct = Math.max(0, v / target * 100);
+        const set = (id, t) => { const e = document.getElementById(`goal-${n}-${id}`); if (e) e.textContent = t; };
+        set('label', `${SP_goalTitle(m)} · objectif ${SP_fmtGoal(target, m.unit)}`);
+        set('pct', fmtPct(pct));
+        set('detail', `${SP_fmtGoal(v, m.unit)} sur ${SP_fmtGoal(target, m.unit)}`);
+        const bar = document.getElementById(`goal-${n}-bar`);
+        if (bar) { bar.max = target; animateProgressBar(bar, Math.max(0, Math.min(v, target)), target); }
+    });
+    document.querySelectorAll('.sp-goal').forEach(b => {
+        if (b.dataset.bound) return;
+        b.dataset.bound = '1';
+        b.addEventListener('click', () => SP_openGoalDetail(Number(b.dataset.goal)));
+    });
+}
+
+function SP_goalProjection(m, v, target) {
+    const now = new Date();
+    const day = Math.max(1, Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 864e5));
+    const daysInYear = new Date(now.getFullYear(), 11, 31).getDate() === 31 && (now.getFullYear() % 4 === 0) ? 366 : 365;
+    if (m.projection === 'pace') {
+        const end = v * daysInYear / day;
+        const ok = end >= target;
+        return `À ce rythme (jour ${day} sur ${daysInYear}), l'année se terminerait vers ${SP_fmtGoal(end, m.unit)} : objectif ${ok ? 'atteint ✅' : 'pas encore atteint'}.`
+            + (ok ? '' : ` Il faudrait environ ${SP_fmtGoal((target - v) / Math.max(1, daysInYear - day) * 30, m.unit)} par mois d'ici fin décembre.`);
+    }
+    if (m.projection === 'compound' && v > 0 && target > v) {
+        const past = annualReturnPercent.slice(0, -1).filter(Number.isFinite);
+        const r = past.length ? past.reduce((a, b) => a + b, 0) / past.length / 100 : 0;
+        if (r > 0) {
+            const n = Math.log(target / v) / Math.log(1 + r);
+            return `Au rendement moyen historique de ${fmtPct(r * 100)} par an, sans nouveaux versements, l'objectif serait atteint vers ${now.getFullYear() + Math.ceil(n)} (dans environ ${n.toLocaleString('fr-BE', { maximumFractionDigits: 1 })} ans).`;
+        }
+    }
+    return null;
+}
+
+let SP_goalChart = null;
+function SP_openGoalDetail(n) {
+    if (!SP_goalCtx) return;
+    const g = SP_getGoals()[n]; const m = SP_GOAL_METRICS[g.metric] || SP_GOAL_METRICS.walletValue;
+    const v = Number(m.value(SP_goalCtx)) || 0, target = Number(g.target) || 1;
+    const pct = Math.max(0, v / target * 100), left = target - v;
+    document.getElementById('sp-goal-modal')?.remove();
+
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const overlay = mk('div', 'sp-goal-modal fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4');
+    overlay.id = 'sp-goal-modal';
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true');
+    const card = mk('div', 'bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8');
+    const head = mk('div', 'flex items-start justify-between gap-4 mb-6');
+    const titles = mk('div');
+    titles.append(mk('div', 'text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1', `Objectif ${n + 1}`), mk('h3', 'text-2xl font-heading font-extrabold text-slate-900', m.label));
+    const close = mk('button', 'text-slate-400 hover:text-slate-700 text-2xl leading-none px-2', '×');
+    close.type = 'button'; close.setAttribute('aria-label', 'Fermer');
+    head.append(titles, close);
+
+    const big = mk('div', 'grid grid-cols-3 gap-3 mb-5');
+    [['Actuel', SP_fmtGoal(v, m.unit)], ['Objectif', SP_fmtGoal(target, m.unit)], ['Progression', fmtPct(pct)]].forEach(([k, val]) => {
+        const b = mk('div', 'bg-slate-50 border border-slate-100 rounded-2xl p-4');
+        b.append(mk('div', 'text-[10px] font-bold uppercase tracking-wider text-slate-400', k), mk('div', 'font-heading font-extrabold text-slate-900 text-lg md:text-xl tabular-nums mt-1', val));
+        big.appendChild(b);
+    });
+    const track = mk('div', 'h-3 rounded-full bg-slate-100 overflow-hidden');
+    const fill = mk('div', 'h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-700');
+    fill.style.width = '0%'; track.appendChild(fill);
+    requestAnimationFrame(() => requestAnimationFrame(() => fill.style.width = Math.min(100, pct) + '%'));
+
+    const lines = mk('ul', 'mt-5 space-y-2 text-sm text-slate-600');
+    const li = t => lines.appendChild(mk('li', 'flex gap-2', null)).append(mk('span', 'text-indigo-500', '•'), mk('span', '', t));
+    li(left > 0 ? `Il reste ${SP_fmtGoal(left, m.unit)} pour atteindre l'objectif.` : `Objectif atteint 🎉 avec ${SP_fmtGoal(-left, m.unit)} d'avance.`);
+    const proj = SP_goalProjection(m, v, target); if (proj) li(proj);
+    li(m.help);
+
+    card.append(head, big, track, lines);
+    const hist = m.history ? m.history() : null;
+    if (hist && hist.data.length > 1 && window.Chart) {
+        card.appendChild(mk('div', 'text-xs font-bold uppercase tracking-wider text-slate-400 mt-7 mb-2', 'Historique par année'));
+        const wrap = mk('div', 'relative h-56'); const cv = document.createElement('canvas'); wrap.appendChild(cv); card.appendChild(wrap);
+        const dark = document.documentElement.classList.contains('dark');
+        SP_goalChart = new Chart(cv, {
+            data: { labels: hist.labels, datasets: [
+                { type: 'bar', label: SP_goalTitle(m), data: hist.data, backgroundColor: hist.data.map((x, i) => i === hist.data.length - 1 ? '#6366f1' : (dark ? '#334155' : '#c7d2fe')), borderRadius: 6 },
+                { type: 'line', label: 'Objectif', data: hist.labels.map(() => target), borderColor: '#f59e0b', borderDash: [6, 4], pointRadius: 0, borderWidth: 2 }
+            ] },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, labels: { boxWidth: 12, color: dark ? '#cbd5e1' : '#475569' } },
+                tooltip: { callbacks: { label: c => `${c.dataset.label} : ${SP_fmtGoal(c.raw, m.unit)}` } } },
+                scales: { x: { grid: { display: false }, ticks: { color: dark ? '#94a3b8' : '#64748b' } }, y: { ticks: { color: dark ? '#94a3b8' : '#64748b', callback: x => SP_fmtGoal(x, m.unit) }, grid: { color: dark ? 'rgba(148,163,184,.12)' : '#f1f5f9' } } } }
+        });
+    }
+    overlay.appendChild(card);
+    document.body.appendChild(overlay);
+    const shut = () => { if (SP_goalChart) { SP_goalChart.destroy(); SP_goalChart = null; } overlay.remove(); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') shut(); };
+    close.addEventListener('click', shut);
+    overlay.addEventListener('click', e => { if (e.target === overlay) shut(); });
+    document.addEventListener('keydown', esc);
+    close.focus();
 }
 
 // Lancement : js/portfolio-data.js charge Firestore puis appelle SP_runPortfolio().

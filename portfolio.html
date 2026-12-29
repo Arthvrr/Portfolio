@@ -330,22 +330,22 @@
                         <div class="kpi-foot">Prêt à être investi</div>
                     </div>
                     <div class="kpi-card col-span-2 sm:col-span-3 grid sm:grid-cols-2 gap-6">
-                        <div>
-                            <div class="flex justify-between items-baseline">
-                                <span class="kpi-label">Objectif <span id="goal-wallet-label">50 000 €</span></span>
-                                <span id="firstProgressText" class="text-white font-bold tabular-nums">0%</span>
+                        <button type="button" class="sp-goal text-left w-full rounded-xl -m-2 p-2 hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition" data-goal="0" aria-label="Voir le détail de l'objectif">
+                            <div class="flex justify-between items-baseline gap-3">
+                                <span class="kpi-label" id="goal-0-label">Objectif</span>
+                                <span id="goal-0-pct" class="text-white font-bold tabular-nums">0%</span>
                             </div>
-                            <progress id="firstProgressBar" value="0" max="0" class="goal-bar mt-3"></progress>
-                            <div class="kpi-foot" id="goal-wallet-detail">&nbsp;</div>
-                        </div>
-                        <div>
-                            <div class="flex justify-between items-baseline">
-                                <span class="kpi-label">Dividendes nets <span id="goal-div-year">2026</span> · <span id="goal-div-label">100 €</span></span>
-                                <span id="secondProgressText" class="text-white font-bold tabular-nums">0%</span>
+                            <progress id="goal-0-bar" value="0" max="1" class="goal-bar mt-3"></progress>
+                            <div class="kpi-foot flex justify-between gap-2"><span id="goal-0-detail">&nbsp;</span><span class="text-indigo-300 whitespace-nowrap">Détails →</span></div>
+                        </button>
+                        <button type="button" class="sp-goal text-left w-full rounded-xl -m-2 p-2 hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition" data-goal="1" aria-label="Voir le détail de l'objectif">
+                            <div class="flex justify-between items-baseline gap-3">
+                                <span class="kpi-label" id="goal-1-label">Objectif</span>
+                                <span id="goal-1-pct" class="text-white font-bold tabular-nums">0%</span>
                             </div>
-                            <progress id="secondProgressBar" value="0" max="0" class="goal-bar mt-3"></progress>
-                            <div class="kpi-foot" id="goal-div-detail">&nbsp;</div>
-                        </div>
+                            <progress id="goal-1-bar" value="0" max="1" class="goal-bar mt-3"></progress>
+                            <div class="kpi-foot flex justify-between gap-2"><span id="goal-1-detail">&nbsp;</span><span class="text-indigo-300 whitespace-nowrap">Détails →</span></div>
+                        </button>
                     </div>
                 </div>
             </div>

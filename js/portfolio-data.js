@@ -64,8 +64,7 @@ const POSITION_TABLES = [
 const CURRENT_FIELDS = [
     ["year", "Année"], ["startValue", "Valeur au 1er janvier €"], ["invested", "Investi cette année €"],
     ["dividendsReceived", "Dividendes nets reçus €"], ["buys", "Achats"], ["sells", "Ventes"],
-    ["deposits", "Dépôts"], ["withdrawals", "Retraits"],
-    ["walletGoal", "Objectif portefeuille €"], ["dividendGoal", "Objectif dividendes nets €"]
+    ["deposits", "Dépôts"], ["withdrawals", "Retraits"]
 ];
 
 const HISTORY_FIELDS = [
@@ -201,6 +200,29 @@ function buildEditor(existing, transactions) {
     panel.append(section("Général", fieldsGrid([["totalInvested", "Total investi €"], ["cash", "Cash disponible €"]], data, general, "md:grid-cols-4")));
     panel.append(section("Année en cours", fieldsGrid(CURRENT_FIELDS, data.current || {}, current),
         "Chaque janvier : ajoute une ligne dans l'historique pour l'année écoulée, puis remets ces compteurs à zéro et change l'année."));
+
+    // Objectifs : 2 barres de progression, métrique au choix
+    const METRICS = window.SP_GOAL_METRICS || {};
+    const startGoals = (Array.isArray(data.goals) && data.goals.length >= 2) ? data.goals
+        : [{ metric: "walletValue", target: data.current?.walletGoal ?? 50000 }, { metric: "dividendsYear", target: data.current?.dividendGoal ?? 100 }];
+    const goalInputs = [];
+    const goalsGrid = el("div", { class: "grid md:grid-cols-2 gap-4" });
+    startGoals.slice(0, 2).forEach((g, n) => {
+        const sel = el("select", { class: "w-full border border-slate-300 rounded-lg px-2 py-1.5 text-sm bg-white" });
+        Object.entries(METRICS).forEach(([k, m]) => {
+            const o = el("option", { value: k, text: `${m.label} (${m.unit || "nombre"})` });
+            if (k === g.metric) o.selected = true;
+            sel.appendChild(o);
+        });
+        const tgt = input(g.target);
+        goalInputs.push({ sel, tgt });
+        goalsGrid.append(el("div", { class: "space-y-2 bg-slate-50 rounded-xl p-3" }, [
+            el("div", { class: "text-xs font-bold text-indigo-600 uppercase tracking-wider", text: `Barre ${n + 1}` }),
+            labelled("Ce qu'on mesure", sel), labelled("Objectif à atteindre", tgt)
+        ]));
+    });
+    panel.append(section("Objectifs (barres de progression)", goalsGrid,
+        "Choisis ce que chaque barre suit et la valeur visée. Les % s'écrivent en nombre (15 = 15 %)."));
 
     // Tableaux par action
     const positions = data.positions || [];
@@ -345,6 +367,11 @@ function buildEditor(existing, transactions) {
                 updatedAt: new Date().toISOString()
             };
             CURRENT_FIELDS.forEach(([k, l]) => out.current[k] = toNumber(current[k].value, l));
+            out.goals = goalInputs.map(({ sel, tgt }, n) => {
+                const target = toNumber(tgt.value, `Objectif ${n + 1}`);
+                if (target === 0) throw new Error(`Objectif ${n + 1} : la valeur visée ne peut pas être 0`);
+                return { metric: sel.value, target };
+            });
             SETTINGS_FIELDS.forEach(([k, l]) => out.settings[k] = toNumber(settings[k].value, l));
             FEE_FIELDS.forEach(([k, l]) => setPath(out.fees, k, toNumber(fees[k].value, l)));
 
