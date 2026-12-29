@@ -258,21 +258,24 @@
         const el = document.getElementById('sp-page-loader');
         const step = document.getElementById('spl-step');
         const bar = document.getElementById('spl-bar');
-        let pct = 5, target = 15, finished = false;
+        let pct = 5, target = 15, finished = false, dataDone = false, authOk = false;
         // La barre avance doucement vers l'étape en cours, sans jamais l'atteindre tant qu'elle n'est pas finie
         const tick = setInterval(() => { if (pct < target - 1) { pct += (target - pct) * 0.035; bar.style.width = pct + '%'; } }, 200);
         const hint = setTimeout(() => document.getElementById('spl-hint').classList.add('is-visible'), 6000);
         window.SP_loader = {
             step(text, p) { if (finished || p < target) return; step.textContent = text; target = p; },
-            done() {
-                if (finished) return;
+            // L'écran ne disparaît que si les données sont prêtes ET que la connexion est confirmée par js/auth-guard.js
+            authReady() { authOk = true; this._finish(); },
+            done() { dataDone = true; this._finish(); },
+            _finish() {
+                if (finished || !dataDone || !authOk) return;
                 finished = true; clearInterval(tick); clearTimeout(hint);
                 step.textContent = 'C\'est prêt !'; bar.style.width = '100%';
                 setTimeout(() => { el.classList.add('is-done'); document.body.classList.remove('auth-loading-soft'); }, 250);
                 setTimeout(() => el.remove(), 900);
             }
         };
-        // Sécurité : on ne bloque jamais la page plus de 90 secondes
+        // Si les cours ne répondent pas, on affiche quand même la page après 90 s (seulement pour un membre connecté)
         setTimeout(() => window.SP_loader.done(), 90000);
     })();
     </script>

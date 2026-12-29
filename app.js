@@ -3826,4 +3826,5 @@ window.SP_runPortfolio = function (data) {
         .finally(() => { window.SP_loader && window.SP_loader.done(); SP_showCacheNotice(); });
 };
 // Secours : si le module Firestore ne répond pas en 8 s, on affiche les valeurs par défaut.
-setTimeout(() => window.SP_runPortfolio(null), 8000);
+// Uniquement pour un visiteur connecté : un visiteur anonyme est redirigé vers la connexion par js/auth-guard.js
+setTimeout(() => { if (document.documentElement.classList.contains('sp-logged-in')) window.SP_runPortfolio(null); }, 8000);

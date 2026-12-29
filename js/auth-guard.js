@@ -5,8 +5,11 @@ style.innerHTML = `body.auth-loading { visibility: hidden; opacity: 0; } body.au
 document.head.appendChild(style);
 // Seules les pages protégées sont masquées pendant la vérification : les pages publiques s'affichent tout de suite
 // (meilleur temps de chargement, et Google voit le contenu).
+// GitHub Pages sert aussi les pages sans « .html » (/portfolio) et avec « / » final : on normalise le nom de page
 const SP_PATH = window.location.pathname;
-const SP_GATED = SP_PATH.includes('formation') || SP_PATH.endsWith('portfolio.html') || SP_PATH.endsWith('account.html');
+const SP_PAGE = SP_PATH.replace(/\/+$/, '').replace(/\.html$/i, '').split('/').pop().toLowerCase();
+const SP_MEMBER_PAGE = SP_PAGE === 'portfolio' || SP_PAGE === 'account';
+const SP_GATED = SP_PATH.includes('formation') || SP_MEMBER_PAGE;
 // Si la page a son propre écran de chargement (portfolio.html), on le laisse visible et on masque seulement le reste
 const SP_HAS_LOADER = !!document.getElementById('sp-page-loader');
 if (SP_GATED) document.body.classList.add(SP_HAS_LOADER ? 'auth-loading-soft' : 'auth-loading');
@@ -25,7 +28,7 @@ onAuthStateChanged(auth, async (user) => {
     const isPremiumPage = currentPath.includes('formation');
     
     // Pages Membre Gratuit (Nécessite uniquement un compte)
-    const isAuthRequiredPage = currentPath.endsWith('portfolio.html') || currentPath.endsWith('account.html');
+    const isAuthRequiredPage = SP_MEMBER_PAGE;
 
     if (user) {
         // Mise à jour visuelle des boutons (PC et Mobile)
@@ -91,7 +94,7 @@ onAuthStateChanged(auth, async (user) => {
 function revealPage() { 
     document.body.classList.remove('auth-loading'); 
     // Avec un écran de chargement, la page n'apparaît qu'une fois les données calculées (SP_loader.done)
-    if (window.SP_loader) window.SP_loader.step('Chargement de vos données…', 30);
+    if (window.SP_loader) { window.SP_loader.step('Chargement de vos données…', 30); window.SP_loader.authReady(); }
     document.body.classList.add('auth-loaded'); 
 }
 
