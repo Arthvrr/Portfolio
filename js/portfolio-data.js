@@ -32,6 +32,7 @@ onAuthStateChanged(auth, async (user) => {
     }
     // Journal : Firestore si déjà enregistré, sinon import initial du Google Sheet
     const transactions = Array.isArray(data?.transactions) ? data.transactions : await loadSeedTransactions();
+    window.SP_setTransactions && window.SP_setTransactions(transactions);
     renderJournal(transactions);
     setupPositionFiches(transactions);
     renderWatchlist(Array.isArray(data?.watchlist) ? data.watchlist : []);
@@ -53,7 +54,7 @@ const POSITION_TABLES = [
     ]],
     ["Valorisation", [
         ["gurufocusPrice", "Prix GuruFocus $"], ["tipranksPrice", "Prix TipRanks $"],
-        ["targetPrice", "Prix cible $"], ["peMedian10y", "PE médian 10 ans"], ["usaSalesPct", "Part ventes USA (0 à 1)"]
+        ["targetPrice", "Prix cible $"], ["peMedian10y", "PE médian 10 ans"], ["forwardPE", "PE forward", "optional"], ["usaSalesPct", "Part ventes USA (0 à 1)"]
     ]],
     ["Qualité (ScoreCard)", [
         ["score", "Score /30"],
@@ -246,7 +247,8 @@ function buildEditor(existing, transactions) {
         table.appendChild(tbody);
         const hint = title.startsWith("Positions")
             ? "Mois de versement : séparés par des virgules (ex. Mars, Juin, Septembre, Décembre). Ajouter ou retirer une action demande encore de modifier portfolio.html."
-            : title.startsWith("Qualité") ? "Note de 0 à 100 pour chaque segment de la ScoreCard." : null;
+            : title.startsWith("Qualité") ? "Note de 0 à 100 pour chaque segment de la ScoreCard."
+            : title.startsWith("Valorisation") ? "PE forward : cours divisé par le bénéfice par action attendu sur les 12 prochains mois (ex. sur GuruFocus ou Yahoo Finance). Laisser vide si inconnu." : null;
         panel.append(section(title, el("div", { class: "overflow-x-auto" }, [table]), hint));
     });
 
@@ -360,7 +362,9 @@ function buildEditor(existing, transactions) {
                     const o = { ticker: pos.ticker, cotation: [] };
                     POSITION_TABLES.forEach(([, fields]) => fields.forEach(([k, label, type]) => {
                         const v = posInputs[i][k].value;
-                        setPath(o, k, type === "months" ? parseMonths(v, pos.ticker) : toNumber(v, `${pos.ticker} – ${label}`));
+                        setPath(o, k, type === "months" ? parseMonths(v, pos.ticker)
+                            : (type === "optional" && String(v).trim() === "") ? null
+                            : toNumber(v, `${pos.ticker} – ${label}`));
                     }));
                     return o;
                 }),

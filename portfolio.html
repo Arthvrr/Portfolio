@@ -60,6 +60,50 @@
         }
         progress.goal-bar::-moz-progress-bar { background: linear-gradient(90deg, #6366f1, #22d3ee); border-radius: 9999px; }
 
+
+        /* Cartes du récap cliquables */
+        .kpi-click { cursor: pointer; transition: border-color .2s, transform .2s, box-shadow .2s; }
+        .kpi-click:hover { border-color: rgba(129,140,248,.55); transform: translateY(-1px); }
+        .kpi-click:focus-visible { outline: 2px solid #818cf8; outline-offset: 2px; }
+        .kpi-more { font-size: .75rem; color: #a5b4fc; white-space: nowrap; opacity: .8; transition: opacity .2s; }
+        .kpi-click:hover .kpi-more { opacity: 1; }
+
+        /* Récap en mode clair (le thème sombre garde l'en-tête foncé ci-dessus) */
+        html:not(.dark) .dash-hero {
+            background:
+                radial-gradient(1200px 400px at 85% -10%, rgba(99,102,241,.10), transparent 60%),
+                radial-gradient(900px 300px at 0% 0%, rgba(16,185,129,.07), transparent 60%),
+                #ffffff;
+            border-bottom: 1px solid var(--card-border);
+        }
+        html:not(.dark) .dash-hero .text-white { color: #0f172a; }
+        html:not(.dark) .dash-hero .text-slate-400 { color: #64748b; }
+        html:not(.dark) .dash-hero .text-slate-100, html:not(.dark) .dash-hero .text-slate-200 { color: #1e293b; }
+        html:not(.dark) .dash-hero .text-emerald-300 { color: #059669; }
+        html:not(.dark) .dash-hero .text-indigo-300 { color: #4f46e5; }
+        html:not(.dark) .dash-hero .border-white\/10 { border-color: #e2e8f0; }
+        html:not(.dark) .dash-hero .hover\:bg-white\/5:hover { background: #f8fafc; }
+        html:not(.dark) .kpi-main, html:not(.dark) .kpi-card {
+            background: #fff; border-color: var(--card-border);
+            box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -18px rgba(15,23,42,.25);
+        }
+        html:not(.dark) .kpi-main { background: linear-gradient(160deg, #eef2ff, #ffffff 70%); border-color: #e0e7ff; }
+        html:not(.dark) .kpi-click:hover { border-color: #a5b4fc; box-shadow: 0 14px 30px -18px rgba(79,70,229,.45); }
+        html:not(.dark) .kpi-label { color: #64748b; }
+        html:not(.dark) .kpi-value { color: #0f172a; }
+        html:not(.dark) .kpi-foot { color: #64748b; }
+        html:not(.dark) .kpi-more { color: #4f46e5; }
+        html:not(.dark) .gain.is-up { color: #059669; }
+        html:not(.dark) .gain.is-down { color: #dc2626; }
+        html:not(.dark) .perf-chip { background: #f1f5f9; color: #334155; }
+        html:not(.dark) .perf-chip.is-up { background: #ecfdf5; color: #047857; }
+        html:not(.dark) .perf-chip.is-down { background: #fef2f2; color: #b91c1c; }
+        html:not(.dark) progress.goal-bar { background: #e2e8f0; }
+        html:not(.dark) progress.goal-bar::-webkit-progress-bar { background-color: #e2e8f0; }
+        html:not(.dark) .privacy-btn { color: #334155; background: #fff; border-color: #e2e8f0; }
+        html:not(.dark) .privacy-btn:hover { background: #f1f5f9; }
+        html:not(.dark) .privacy-btn[aria-pressed="true"] { background: #eef2ff; border-color: #a5b4fc; color: #4338ca; }
+
         /* Onglets collants */
         .dash-tabs {
             display: flex; gap: .25rem; overflow-x: auto; white-space: nowrap; scrollbar-width: none;
@@ -292,7 +336,6 @@
                         <span class="live-dot"></span> Cours en direct
                     </div>
                     <h1 class="font-heading text-3xl md:text-4xl font-extrabold text-white tracking-tight">Mon portefeuille Quality</h1>
-                    <p class="text-slate-400 text-sm mt-2 max-w-xl">Mon portefeuille réel, suivi en toute transparence. Partagé à titre éducatif uniquement : ce n'est pas un conseil en investissement.</p>
                 </div>
                 <div class="flex flex-col items-start sm:items-end gap-3">
                     <button type="button" id="privacy-toggle" class="privacy-btn" aria-pressed="false" aria-label="Masquer les montants" title="Masquer les montants">
@@ -304,8 +347,8 @@
             </div>
 
             <div id="intro" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div class="lg:col-span-5 kpi-main">
-                    <div class="kpi-label text-slate-400">Valeur totale</div>
+                <div class="lg:col-span-5 kpi-main kpi-click" data-kpi="total" role="button" tabindex="0" aria-label="Voir le détail de la valeur totale">
+                    <div class="flex justify-between items-baseline gap-3"><div class="kpi-label text-slate-400">Valeur totale</div><span class="kpi-more">Détails →</span></div>
                     <div class="font-heading text-4xl md:text-5xl font-extrabold text-white tracking-tight mt-2 tabular-nums" id="total-value">--</div>
                     <div class="flex flex-wrap items-center gap-3 mt-4">
                         <span class="perf-chip tabular-nums" id="return-percent">--</span>
@@ -317,26 +360,29 @@
                     </div>
                 </div>
                 <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 min-w-0">
-                    <div class="kpi-card">
+                    <div class="kpi-card kpi-click" data-kpi="gain" role="button" tabindex="0" aria-label="Voir le détail du gain total">
                         <div class="kpi-label">Gain total</div>
                         <div class="kpi-value gain tabular-nums" id="return-euro">--</div>
                         <div class="kpi-foot">Plus-values + dividendes</div>
+                        <div class="kpi-more mt-3">Détails →</div>
                     </div>
-                    <div class="kpi-card">
+                    <div class="kpi-card kpi-click" data-kpi="dividends" role="button" tabindex="0" aria-label="Voir le détail des dividendes">
                         <div class="kpi-label">Dividendes annuels bruts</div>
                         <div class="kpi-value text-indigo-300 tabular-nums" id="total-div">--</div>
                         <div class="kpi-foot">Rendement : <span id="yield-wallet" class="text-slate-200 font-semibold">--</span></div>
+                        <div class="kpi-more mt-3">Détails →</div>
                     </div>
-                    <div class="kpi-card col-span-2 sm:col-span-1">
+                    <div class="kpi-card col-span-2 sm:col-span-1 kpi-click" data-kpi="cash" role="button" tabindex="0" aria-label="Voir le détail du cash">
                         <div class="kpi-label">Cash disponible</div>
                         <div class="kpi-value text-white tabular-nums" id="cash">--</div>
                         <div class="kpi-foot">Prêt à être investi</div>
+                        <div class="kpi-more mt-3">Détails →</div>
                     </div>
                     <div class="kpi-card col-span-2 sm:col-span-3 grid sm:grid-cols-2 gap-6">
                         <button type="button" class="sp-goal text-left w-full rounded-xl -m-2 p-2 hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition" data-goal="0" aria-label="Voir le détail de l'objectif">
                             <div class="flex justify-between items-baseline gap-3">
                                 <span class="kpi-label" id="goal-0-label">Objectif</span>
-                                <span id="goal-0-pct" class="text-white font-bold tabular-nums">0%</span>
+                                <span id="goal-0-pct" class="text-white font-bold tabular-nums whitespace-nowrap">0%</span>
                             </div>
                             <progress id="goal-0-bar" value="0" max="1" class="goal-bar mt-3"></progress>
                             <div class="kpi-foot flex justify-between gap-2"><span id="goal-0-detail">&nbsp;</span><span class="text-indigo-300 whitespace-nowrap">Détails →</span></div>
@@ -344,7 +390,7 @@
                         <button type="button" class="sp-goal text-left w-full rounded-xl -m-2 p-2 hover:bg-white/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 transition" data-goal="1" aria-label="Voir le détail de l'objectif">
                             <div class="flex justify-between items-baseline gap-3">
                                 <span class="kpi-label" id="goal-1-label">Objectif</span>
-                                <span id="goal-1-pct" class="text-white font-bold tabular-nums">0%</span>
+                                <span id="goal-1-pct" class="text-white font-bold tabular-nums whitespace-nowrap">0%</span>
                             </div>
                             <progress id="goal-1-bar" value="0" max="1" class="goal-bar mt-3"></progress>
                             <div class="kpi-foot flex justify-between gap-2"><span id="goal-1-detail">&nbsp;</span><span class="text-indigo-300 whitespace-nowrap">Détails →</span></div>
@@ -1002,6 +1048,9 @@
                 <div class="h-80 relative"><canvas id="10Chart"></canvas></div>
             </div>
             <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="48Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
                 <div class="h-80 relative"><canvas id="35Chart"></canvas></div>
             </div>
             <div class="dash-card lg:col-span-2">
@@ -1036,7 +1085,7 @@
             <div class="section-head">
                 <span class="section-kicker">07</span>
                 <h2 class="section-title">Valorisation</h2>
-                <p class="section-desc">Prix actuel face au prix juste (avec marge de sécurité), au prix cible et au PE médian sur 10 ans.</p>
+                <p class="section-desc">Prix actuel face au prix juste (avec marge de sécurité), au prix cible, et PE actuel comparé au PE médian sur 10 ans et au PE forward.</p>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="dash-card lg:col-span-2">
@@ -1044,6 +1093,9 @@
             </div>
             <div class="dash-card lg:col-span-2">
                 <div class="h-96 relative"><canvas id="34Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-[420px] relative"><canvas id="45Chart"></canvas></div>
             </div>
             <div class="dash-card ">
                 <div class="h-80 relative"><canvas id="27Chart"></canvas></div>
@@ -1072,11 +1124,17 @@
             <div class="section-head">
                 <span class="section-kicker">09</span>
                 <h2 class="section-title">Transactions et frais</h2>
-                <p class="section-desc">Activité par an et coût réel de l'investissement : TOB, frais de courtage et autres taxes.</p>
+                <p class="section-desc">Activité par an, rythme des achats, durée de détention de chaque ligne (anciennes comprises) et coût réel de l'investissement : TOB, frais de courtage et autres taxes.</p>
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <div class="dash-card lg:col-span-2">
                 <div class="h-96 relative"><canvas id="37Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="46Chart"></canvas></div>
+            </div>
+            <div class="dash-card lg:col-span-2">
+                <div class="h-96 relative"><canvas id="47Chart"></canvas></div>
             </div>
             <div class="dash-card lg:col-span-2">
                 <div class="h-80 relative"><canvas id="43Chart"></canvas></div>

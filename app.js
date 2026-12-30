@@ -137,6 +137,7 @@ var diffPercentList = [];
 
 var stocksPERatio = []; // PE Ratio de toutes les actions
 var tenyearsPERatio = [37.05,27.61,37.76,32.56,52.81,20.5,33.45] // PE Ratio médian des 10 dernières années
+var forwardPERatio = []; // PE forward (bénéfices attendus sur 12 mois), saisi à la main dans « Modifier le portefeuille » ; vide = non renseigné
 var gurufocusPrice = [1187.73,247.65,671.21,573.25,375.41,375.06,419.22]
 var tipsrankPrice = [2391.80,424.83,661,560.52,308.69,883,422.78]
 var stocksFairPrice = []; // Liste des scores de prix juste
@@ -271,6 +272,7 @@ function exportPortfolioData() {
             dividendPerShare: dividendPerShares[i],
             dividendGrowth5y: stocksDividendGrowth[i],
             peMedian10y: tenyearsPERatio[i],
+            forwardPE: Number.isFinite(forwardPERatio[i]) ? forwardPERatio[i] : null,
             gurufocusPrice: gurufocusPrice[i],
             tipranksPrice: tipsrankPrice[i],
             targetPrice: targetPrices[i],
@@ -321,6 +323,7 @@ function applyPortfolioData(d) {
     dividendPerShares = p.map(x => Number(x.dividendPerShare));
     stocksDividendGrowth = p.map(x => Number(x.dividendGrowth5y));
     tenyearsPERatio = p.map(x => Number(x.peMedian10y));
+    forwardPERatio = p.map(x => (x.forwardPE == null || x.forwardPE === '') ? null : Number(x.forwardPE));
     gurufocusPrice = p.map(x => Number(x.gurufocusPrice));
     tipsrankPrice = p.map(x => Number(x.tipranksPrice));
     targetPrices = p.map(x => Number(x.targetPrice));
@@ -3594,6 +3597,9 @@ async function main() {
         dividendsYear: tempDividendReceived, dividendsTotal: Number(totalDividendReceived),
         annualDividend: totalDividend, yieldWallet: yieldOfWallet, spyReturn
     });
+    SP_kpiCtx = { totalWallet, finalValue, diffEuro, diffPercent, diffListEuro,
+        totalDividendReceived: Number(totalDividendReceived), dividendsYear: tempDividendReceived };
+    SP_bindKpis();
 
 
     //DESSINER GRAPHES
@@ -3640,9 +3646,450 @@ async function main() {
     draw42(TransactionsAmountPerType);
     draw43(TransactionsAmountPerType);
     draw44(TSMCotation);
+    draw45(tickerOfShares, stocksPERatio, tenyearsPERatio, forwardPERatio);
+    draw48(annualInvested, walletEndYear);
 
 }
 
+
+// ===================================================================================
+// GRAPHIQUES AJOUTÉS (30/12) : jauge des PE, achats dans le temps, jours détenus,
+// part investie / part gagnée. Même style que les autres (titre, légende cliquable,
+// infobulles, bouton « Agrandir » ajouté automatiquement par portfolio.html).
+// ===================================================================================
+// Couleurs de base des lignes, dans l'ordre de tickerOfShares (comme draw3)
+const SP_TICKER_COLORS = ['0, 128, 128', '255, 99, 132', '128, 0, 128', '255, 143, 0', '210, 180, 140', '25, 25, 112', '255, 205, 86'];
+const SP_tickerColor = (i, a) => `rgba(${i < 0 ? '99, 102, 241' : SP_TICKER_COLORS[i % SP_TICKER_COLORS.length]}, ${a})`;
+// Légende dans l'ordre des jeux de données (sinon Chart.js la trie selon l'ordre de dessin)
+const SP_legend = { display: true, position: 'bottom', labels: { sort: (a, b) => a.datasetIndex - b.datasetIndex } };
+const SP_isDark = () => document.documentElement.classList.contains('dark');
+const SP_frDate = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+// 1) Valorisation : PE actuel (barre), PE médian 10 ans (repère) et PE forward (point)
+function draw45(tickerOfShares, stocksPERatio, tenyearsPERatio, forwardPERatio) {
+    const el = document.getElementById('45Chart');
+    if (!el) return;
+    const num = v => (v == null || v === '' || !Number.isFinite(Number(v)) || Number(v) <= 0) ? null : Number(v);
+    const cur = tickerOfShares.map((_, i) => num(stocksPERatio[i]));
+    const med = tickerOfShares.map((_, i) => num(tenyearsPERatio[i]));
+    const fwd = tickerOfShares.map((_, i) => num(forwardPERatio[i]));
+    const hasFwd = fwd.some(v => v != null);
+    const barColor = cur.map((v, i) => v == null || med[i] == null ? 'rgba(148, 163, 184, 0.5)'
+        : v <= med[i] ? 'rgba(16, 185, 129, 0.55)' : 'rgba(244, 63, 94, 0.5)');
+    const markColor = SP_isDark() ? '#f8fafc' : '#0f172a';
+    const pctGap = (a, b) => (a == null || b == null) ? null : (a / b - 1) * 100;
+    const signed = v => (v > 0 ? '+' : '') + v.toLocaleString('fr-BE', { maximumFractionDigits: 1 }) + ' %';
+
+    new Chart(el.getContext('2d'), {
+        data: {
+            labels: tickerOfShares,
+            datasets: [
+                { type: 'bar', label: 'PE actuel', data: cur, backgroundColor: barColor, borderColor: barColor.map(c => c.replace(/0\.5+\)$/, '1)')),
+                  borderWidth: 1, borderRadius: 6, barPercentage: 0.6, order: 3 },
+                { type: 'line', label: 'PE médian 10 ans', data: med, showLine: false, pointStyle: 'line', rotation: 90,
+                  pointRadius: 16, pointHoverRadius: 18, borderColor: markColor, backgroundColor: markColor, pointBorderWidth: 3, order: 1 },
+                { type: 'line', label: hasFwd ? 'PE forward' : 'PE forward (à renseigner)', data: fwd, showLine: false, pointStyle: 'circle',
+                  pointRadius: 7, pointHoverRadius: 9, borderColor: '#fff', pointBorderWidth: 2, backgroundColor: 'rgba(245, 158, 11, 1)', order: 0 }
+            ]
+        },
+        options: {
+            indexAxis: 'y',
+            maintainAspectRatio: false,
+            locale: 'fr-BE',
+            interaction: { mode: 'index', axis: 'y', intersect: false },
+            plugins: {
+                legend: SP_legend,
+                title: { display: true, text: 'Jauge de valorisation : PE actuel, médian 10 ans et forward', font: { size: 16 } },
+                subtitle: { display: true, text: 'Barre verte : PE actuel sous sa médiane 10 ans · rouge : au-dessus', padding: { bottom: 8 } },
+                tooltip: {
+                    callbacks: {
+                        label: c => c.raw == null ? `${c.dataset.label} : –` : `${c.dataset.label} : ${Number(c.raw).toLocaleString('fr-BE', { maximumFractionDigits: 1 })}`,
+                        footer: items => {
+                            const i = items[0].dataIndex, out = [];
+                            const g = pctGap(cur[i], med[i]);
+                            if (g != null) out.push(`${g <= 0 ? 'Décote' : 'Prime'} vs médiane 10 ans : ${signed(g)}`);
+                            const f = pctGap(fwd[i], cur[i]);
+                            if (f != null) out.push(`PE forward vs actuel : ${signed(f)}${f < 0 ? ' (bénéfices attendus en hausse)' : ''}`);
+                            return out;
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { beginAtZero: true, title: { display: true, text: 'PE (cours / bénéfice par action)' } },
+                y: { grid: { display: false } }
+            }
+        }
+    });
+}
+
+// Nom du produit dans le journal → ticker (lignes actuelles et anciennes)
+const SP_PRODUCT_TICKERS = [
+    ['asml', 'ASML'], ['alphabet', 'GOOGL'], ['google', 'GOOGL'], ['mastercard', 'MA'], ['microsoft', 'MSFT'], ['nvidia', 'NVDA'],
+    ['tsmc', 'TSM'], ['taiwan semiconductor', 'TSM'], ['visa', 'V'], ['apple', 'AAPL'], ['novo nordisk', 'NVO'], ['zoetis', 'ZTS'],
+    ['prologis', 'PLD'], ['s&p global', 'SPGI'], ['old dominion', 'ODFL'], ['automatic data', 'ADP'], ['hershey', 'HSY'],
+    ['lvmh', 'MC.PA'], ['reliance', 'RS'], ['msci', 'MSCI'], ['west pharmaceutical', 'WST'], ['accenture', 'ACN'], ['graco', 'GGG'],
+    ['meta platforms', 'META'], ['amazon', 'AMZN'], ['costco', 'COST'], ['moody', 'MCO'], ['adobe', 'ADBE'], ['intuitive surgical', 'ISRG']
+];
+function SP_productTicker(product) {
+    const p = String(product || '').toLowerCase();
+    const held = tickerOfShares.find(t => p === t.toLowerCase());
+    if (held) return held;
+    const hit = SP_PRODUCT_TICKERS.find(([k]) => p.includes(k));
+    if (hit) return hit[1];
+    return String(product || '?').replace(/^ADR on /i, '').split(/\s+/).slice(0, 2).join(' ');
+}
+
+// 2) Transactions : montant acheté chaque mois + droite de tendance + cumul
+function draw46(transactions) {
+    const el = document.getElementById('46Chart');
+    if (!el) return;
+    const buys = (transactions || []).filter(t => t.type === 'Achat' && t.date && Number(t.amount) > 0);
+    if (!buys.length) return;
+    const first = buys.map(t => t.date).sort()[0];
+    const keys = [];
+    for (let d = new Date(first.slice(0, 7) + '-01T12:00:00'), end = new Date(); d <= end; d.setMonth(d.getMonth() + 1)) {
+        keys.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'));
+    }
+    const sum = Object.fromEntries(keys.map(k => [k, 0])), names = Object.fromEntries(keys.map(k => [k, []]));
+    buys.forEach(t => { const k = t.date.slice(0, 7); if (k in sum) { sum[k] += Number(t.amount); names[k].push(SP_productTicker(t.product)); } });
+    const data = keys.map(k => +sum[k].toFixed(2));
+    // droite des moindres carrés sur les montants mensuels
+    const n = data.length, mx = (n - 1) / 2, my = data.reduce((a, b) => a + b, 0) / n;
+    let sxy = 0, sxx = 0;
+    data.forEach((y, x) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; });
+    const slope = sxx ? sxy / sxx : 0, icpt = my - slope * mx;
+    const trend = data.map((_, x) => +Math.max(0, icpt + slope * x).toFixed(2));
+    let run = 0; const cumul = data.map(v => +(run += v).toFixed(2));
+    const labels = keys.map(k => new Date(k + '-01T12:00:00').toLocaleDateString('fr-BE', { month: 'short', year: 'numeric' }));
+
+    new Chart(el.getContext('2d'), {
+        data: {
+            labels,
+            datasets: [
+                { type: 'bar', label: 'Achats du mois en €', data, backgroundColor: 'rgba(99, 102, 241, 0.55)', borderColor: 'rgba(99, 102, 241, 1)', borderWidth: 1, borderRadius: 4, order: 2 },
+                { type: 'line', label: 'Tendance (régression linéaire)', data: trend, borderColor: 'rgba(245, 158, 11, 1)', borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, order: 1 },
+                { type: 'line', label: 'Cumul des achats en €', data: cumul, yAxisID: 'y1', borderColor: 'rgba(16, 185, 129, 1)', backgroundColor: 'rgba(16, 185, 129, 0.08)', borderWidth: 2, pointRadius: 0, tension: 0.2, fill: true, order: 0 }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false,
+            locale: 'fr-BE',
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: SP_legend,
+                title: { display: true, text: 'Historique des achats au fil du temps (par mois)', font: { size: 16 } },
+                subtitle: { display: true, text: `${buys.length} achats depuis le ${SP_frDate(first)} · moyenne ${fmtEUR(my)} par mois · la tendance ${slope >= 0 ? 'monte' : 'baisse'} de ${fmtEUR(Math.abs(slope * 12))} par mois d'une année à l'autre` },
+                tooltip: {
+                    callbacks: {
+                        label: c => `${c.dataset.label} : ${fmtEUR(c.raw)}`,
+                        footer: items => { const l = names[keys[items[0].dataIndex]]; return l.length ? `${l.length} achat${l.length > 1 ? 's' : ''} : ${[...new Set(l)].join(', ')}` : ''; }
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 14 } },
+                y: { beginAtZero: true, title: { display: true, text: 'Achats du mois (€)' } },
+                y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Cumul (€)' } }
+            }
+        }
+    });
+}
+
+// Périodes de détention par ticker à partir des quantités du journal
+function SP_holdingPeriods(transactions) {
+    const txs = (transactions || []).filter(t => (t.type === 'Achat' || t.type === 'Vente') && t.date)
+        .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+    const today = new Date().toISOString().slice(0, 10), map = {};
+    txs.forEach(t => {
+        const tk = SP_productTicker(t.product);
+        const h = map[tk] || (map[tk] = { qty: 0, periods: [] });
+        const q = Number(t.qty) || 0;
+        if (t.type === 'Achat') {
+            if (h.qty <= 0.0001) { h.periods.push({ from: t.date, to: null }); h.qty = 0; }
+            h.qty += q || 1;
+        } else {
+            h.qty -= q || h.qty; // quantité inconnue : vente totale
+            // ≤ 0 : ligne soldée (une division d'actions peut faire vendre plus de titres qu'achetés)
+            if (h.qty <= 0.0001 && h.periods.length) { h.periods[h.periods.length - 1].to = t.date; h.qty = 0; }
+        }
+    });
+    return Object.entries(map).map(([ticker, h]) => {
+        const periods = h.periods.map(p => ({ ...p }));
+        const last = periods[periods.length - 1];
+        // en portefeuille : ligne actuelle, ou achetée sans vente depuis (pas encore ajoutée aux positions)
+        const held = tickerOfShares.includes(ticker) || !!(last && !last.to);
+        if (held && last) last.to = null;                       // encore en portefeuille
+        const days = periods.reduce((a, p) => a + Math.max(1, Math.round((new Date(p.to || today) - new Date(p.from)) / 864e5)), 0);
+        return { ticker, held, periods, days };
+    }).filter(x => x.periods.length);
+}
+
+// 3) Transactions : nombre de jours de détention par ticker, anciennes lignes incluses
+function draw47(transactions) {
+    const el = document.getElementById('47Chart');
+    if (!el) return;
+    const rows = SP_holdingPeriods(transactions).sort((a, b) => b.days - a.days);
+    if (!rows.length) return;
+    const avg = rows.reduce((a, r) => a + r.days, 0) / rows.length;
+    const grey = SP_isDark() ? 'rgba(100, 116, 139, 0.45)' : 'rgba(148, 163, 184, 0.45)';
+    const fill = rows.map(r => r.held ? SP_tickerColor(tickerOfShares.indexOf(r.ticker), 0.5) : grey);
+    const border = rows.map(r => r.held ? SP_tickerColor(tickerOfShares.indexOf(r.ticker), 1) : 'rgba(148, 163, 184, 1)');
+    const toYears = d => (d / 365.25).toLocaleString('fr-BE', { maximumFractionDigits: 1 });
+
+    new Chart(el.getContext('2d'), {
+        data: {
+            labels: rows.map(r => r.ticker),
+            datasets: [
+                { type: 'bar', label: 'Jours détenus', data: rows.map(r => r.days), backgroundColor: fill, borderColor: border, borderWidth: 2, minBarLength: 4, order: 1 },
+                { type: 'line', label: `Moyenne : ${Math.round(avg)} jours`, data: rows.map(() => Math.round(avg)), borderColor: 'rgba(255, 99, 132, 1)',
+                  backgroundColor: 'rgba(255, 99, 132, 0.2)', borderWidth: 3, borderDash: [5, 5], pointRadius: 0, fill: false, order: 0 }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false,
+            locale: 'fr-BE',
+            plugins: {
+                legend: SP_legend,
+                title: { display: true, text: 'Nombre de jours détenus par action', font: { size: 16 } },
+                subtitle: { display: true, text: 'En couleur : lignes encore en portefeuille · en gris : lignes vendues' },
+                tooltip: {
+                    callbacks: {
+                        label: c => c.datasetIndex === 0 ? `${c.raw} jours (≈ ${toYears(c.raw)} an${c.raw >= 730 ? 's' : ''})` : c.dataset.label,
+                        footer: items => {
+                            if (items[0].datasetIndex !== 0) return '';
+                            const r = rows[items[0].dataIndex];
+                            return [r.held ? 'Encore en portefeuille' : 'Ligne vendue',
+                                ...r.periods.map(p => p.to ? `Du ${SP_frDate(p.from)} au ${SP_frDate(p.to)}` : `Depuis le ${SP_frDate(p.from)}`)];
+                        }
+                    }
+                }
+            },
+            scales: {
+                x: { grid: { display: false } },
+                y: { beginAtZero: true, title: { display: true, text: 'Jours' } }
+            }
+        }
+    });
+}
+
+// 4) Retours annuels : part de la valeur du portefeuille venant du montant investi et du gain, par année
+function draw48(annualInvested, walletEndYear) {
+    const el = document.getElementById('48Chart');
+    if (!el) return;
+    const n = Math.min(annualInvested.length, walletEndYear.length);
+    const yrs = years.slice(-n), inv = annualInvested.slice(-n), wal = walletEndYear.slice(-n);
+    const idx = yrs.map((_, i) => i).filter(i => Number(wal[i]) > 0);
+    const curYear = Number(SP_current.year) || new Date().getFullYear();
+    const labels = idx.map(i => Number(yrs[i]) === curYear ? `${yrs[i]} (en cours)` : String(yrs[i]));
+    const euroInv = idx.map(i => Number(inv[i])), euroGain = idx.map(i => Number(wal[i]) - Number(inv[i]));
+    const share = (a, i) => +(a / Number(wal[idx[i]]) * 100).toFixed(2);
+
+    new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Part venant du montant investi', data: euroInv.map(share), backgroundColor: 'rgba(99, 102, 241, 0.55)', borderColor: 'rgba(99, 102, 241, 1)', borderWidth: 1 },
+                { label: 'Part générée par le gain (plus-values + dividendes)', data: euroGain.map(share), backgroundColor: 'rgba(16, 185, 129, 0.55)', borderColor: 'rgba(16, 185, 129, 1)', borderWidth: 1 }
+            ]
+        },
+        options: {
+            maintainAspectRatio: false,
+            locale: 'fr-BE',
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: SP_legend,
+                title: { display: true, text: 'Composition du portefeuille en fin d\u2019année : montant investi vs gain', font: { size: 16 } },
+                tooltip: {
+                    callbacks: {
+                        label: c => `${c.dataset.label} : ${fmtPct(c.raw)} (${fmtEUR(c.datasetIndex === 0 ? euroInv[c.dataIndex] : euroGain[c.dataIndex])})`,
+                        footer: items => `Valeur du portefeuille : ${fmtEUR(wal[idx[items[0].dataIndex]])}`
+                    }
+                }
+            },
+            scales: {
+                x: { stacked: true, grid: { display: false } },
+                y: { stacked: true, beginAtZero: true, suggestedMax: 100, ticks: { callback: v => v + ' %' }, title: { display: true, text: '% de la valeur du portefeuille' } }
+            }
+        }
+    });
+}
+
+// Graphiques qui dépendent du journal : appelé par js/portfolio-data.js quand les transactions sont chargées
+var SP_transactions = [];
+window.SP_setTransactions = function (transactions) {
+    SP_transactions = Array.isArray(transactions) ? transactions : [];
+    ['46Chart', '47Chart'].forEach(id => { const c = window.Chart && Chart.getChart(id); if (c) c.destroy(); });
+    try { draw46(SP_transactions); } catch (e) { console.error('Graphique des achats :', e); }
+    try { draw47(SP_transactions); } catch (e) { console.error('Graphique des jours détenus :', e); }
+};
+
+// ===================================================================================
+// DÉTAIL DES CARTES DU RÉCAP (Valeur totale, Gain total, Dividendes, Cash) : même fenêtre que les objectifs
+// ===================================================================================
+let SP_kpiCtx = null, SP_kpiChart = null;
+
+function SP_detailModal({ kicker, title, stats, bullets, chartTitle, chart }) {
+    document.getElementById('sp-goal-modal')?.remove();
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const overlay = mk('div', 'sp-goal-modal fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4');
+    overlay.id = 'sp-goal-modal';
+    overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true');
+    const card = mk('div', 'bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 md:p-8');
+    const head = mk('div', 'flex items-start justify-between gap-4 mb-6');
+    const titles = mk('div');
+    titles.append(mk('div', 'text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1', kicker), mk('h3', 'text-2xl font-heading font-extrabold text-slate-900', title));
+    const close = mk('button', 'text-slate-400 hover:text-slate-700 text-2xl leading-none px-2', '×');
+    close.type = 'button'; close.setAttribute('aria-label', 'Fermer');
+    head.append(titles, close);
+    const big = mk('div', `grid grid-cols-${Math.min(stats.length, 3)} gap-3 mb-5`);
+    stats.forEach(([k, val, cls]) => {
+        const b = mk('div', 'bg-slate-50 border border-slate-100 rounded-2xl p-4 min-w-0');
+        b.append(mk('div', 'text-[10px] font-bold uppercase tracking-wider text-slate-400', k), mk('div', `font-heading font-extrabold text-lg md:text-xl tabular-nums mt-1 ${cls || 'text-slate-900'}`, val));
+        big.appendChild(b);
+    });
+    const lines = mk('ul', 'space-y-2 text-sm text-slate-600');
+    bullets.filter(Boolean).forEach(t => lines.appendChild(mk('li', 'flex gap-2')).append(mk('span', 'text-indigo-500', '•'), mk('span', '', t)));
+    card.append(head, big, lines);
+    if (chart && window.Chart) {
+        card.appendChild(mk('div', 'text-xs font-bold uppercase tracking-wider text-slate-400 mt-7 mb-2', chartTitle));
+        const wrap = mk('div', 'relative h-64'); const cv = document.createElement('canvas'); wrap.appendChild(cv); card.appendChild(wrap);
+        overlay.appendChild(card); document.body.appendChild(overlay);
+        SP_kpiChart = new Chart(cv, chart);
+    } else { overlay.appendChild(card); document.body.appendChild(overlay); }
+    const shut = () => { if (SP_kpiChart) { SP_kpiChart.destroy(); SP_kpiChart = null; } overlay.remove(); document.removeEventListener('keydown', esc); };
+    const esc = e => { if (e.key === 'Escape') shut(); };
+    close.addEventListener('click', shut);
+    overlay.addEventListener('click', e => { if (e.target === overlay) shut(); });
+    document.addEventListener('keydown', esc);
+    close.focus();
+}
+
+function SP_chartTheme() {
+    const dark = SP_isDark();
+    return { text: dark ? '#cbd5e1' : '#475569', tick: dark ? '#94a3b8' : '#64748b', grid: dark ? 'rgba(148,163,184,.12)' : '#f1f5f9', dark };
+}
+const SP_eur0 = v => Number(v).toLocaleString('fr-BE', { maximumFractionDigits: 0 }) + ' €';
+
+function SP_openKpiDetail(key) {
+    const c = SP_kpiCtx; if (!c) return;
+    const th = SP_chartTheme();
+    const baseOpts = (fmt, extra = {}) => ({
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: true, labels: { boxWidth: 12, color: th.text } }, tooltip: { callbacks: { label: x => `${x.dataset.label} : ${fmt(x.raw)}` } } },
+        scales: { x: { grid: { display: false }, ticks: { color: th.tick } }, y: { ticks: { color: th.tick, callback: v => fmt(v) }, grid: { color: th.grid } } },
+        ...extra
+    });
+    const n = Math.min(years.length, walletEndYear.length, annualInvested.length);
+    const yrs = years.slice(-n), wal = walletEndYear.slice(-n), inv = annualInvested.slice(-n);
+    const keep = yrs.map((_, i) => i).filter(i => Number(wal[i]) > 0);
+    const curYear = Number(SP_current.year) || new Date().getFullYear();
+    const yLabel = y => Number(y) === curYear ? `${y} (en cours)` : String(y);
+    const byValue = tickerOfShares.map((t, i) => ({ t, v: Number(finalValueOfStocks[i]) || 0, g: Number(c.diffListEuro[i]) || 0, d: Number(totalDividendPerShares[i]) || 0 }));
+    const up = v => v >= 0 ? 'text-emerald-600' : 'text-rose-600';
+    const sg = v => (v > 0 ? '+' : '') + fmtEUR(v);
+
+    if (key === 'total') {
+        const top = [...byValue].sort((a, b) => b.v - a.v)[0];
+        const firstYear = yrs[keep[0]];
+        SP_detailModal({
+            kicker: 'Récap', title: 'Valeur totale du portefeuille',
+            stats: [['Valeur totale', fmtEUR(c.totalWallet)], ['Montant investi', fmtEUR(totalInvested)], ['Performance', fmtPct(c.diffPercent, true), up(c.diffPercent)]],
+            bullets: [
+                `Actions : ${fmtEUR(c.finalValue)} (${fmtPct(c.finalValue / c.totalWallet * 100)} du portefeuille) · cash : ${fmtEUR(CashOnHand)}.`,
+                top && `Plus grosse ligne : ${top.t}, ${fmtEUR(top.v)} soit ${fmtPct(top.v / c.totalWallet * 100)} du portefeuille.`,
+                `${tickerOfShares.length} lignes en portefeuille, pour une valeur moyenne de ${fmtEUR(c.finalValue / Math.max(1, tickerOfShares.length))} par ligne.`,
+                firstYear && `Chaque euro investi depuis ${firstYear} vaut aujourd'hui ${(c.totalWallet / totalInvested).toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €.`
+            ],
+            chartTitle: 'Valeur en fin d\u2019année et montant investi',
+            chart: { data: { labels: keep.map(i => yLabel(yrs[i])), datasets: [
+                { type: 'bar', label: 'Valeur du portefeuille', data: keep.map(i => wal[i]), backgroundColor: keep.map((_, j) => j === keep.length - 1 ? '#6366f1' : (th.dark ? '#334155' : '#c7d2fe')), borderRadius: 6, order: 1 },
+                { type: 'line', label: 'Montant investi (cumulé)', data: keep.map(i => inv[i]), borderColor: '#f59e0b', backgroundColor: '#f59e0b', borderWidth: 2, pointRadius: 3, order: 0 }
+            ] }, options: baseOpts(SP_eur0) }
+        });
+    } else if (key === 'gain') {
+        const divs = Number(c.totalDividendReceived) || 0, pv = c.diffEuro - divs;
+        const s = [...byValue].sort((a, b) => b.g - a.g), best = s[0], worst = s[s.length - 1];
+        const ry = yrs.slice(-annualReturnEuro.length);
+        SP_detailModal({
+            kicker: 'Récap', title: 'Gain total',
+            stats: [['Gain total', sg(c.diffEuro), up(c.diffEuro)], ['Plus-values', sg(pv), up(pv)], ['Dividendes reçus', fmtEUR(divs)]],
+            bullets: [
+                `Performance depuis le début : ${fmtPct(c.diffPercent, true)} sur ${fmtEUR(totalInvested)} investis.`,
+                c.diffEuro > 0 && `Les dividendes nets représentent ${fmtPct(divs / c.diffEuro * 100)} du gain, les plus-values le reste.`,
+                best && `Meilleure ligne actuelle : ${best.t} (${sg(best.g)}).`,
+                worst && worst !== best && `Moins bonne ligne actuelle : ${worst.t} (${sg(worst.g)}).`,
+                'Gain total = valeur totale (actions + cash) moins tout ce qui a été investi depuis le début.'
+            ],
+            chartTitle: 'Gain par année',
+            chart: { type: 'bar', data: { labels: ry.map(yLabel), datasets: [
+                { label: 'Retour en €', data: annualReturnEuro.slice(), borderRadius: 6,
+                  backgroundColor: annualReturnEuro.map(v => v >= 0 ? 'rgba(16,185,129,.6)' : 'rgba(244,63,94,.6)') }
+            ] }, options: baseOpts(SP_eur0, {}) }
+        });
+        if (SP_kpiChart) {
+            SP_kpiChart.options.plugins.tooltip.callbacks.label = x => `Retour : ${sg(x.raw)} (${fmtPct(annualReturnPercent[x.dataIndex] || 0, true)})`;
+            SP_kpiChart.update('none');
+        }
+    } else if (key === 'dividends') {
+        const ratio = Number(SP_settings.netDividendRatio) || 0.85, net = totalDividend * ratio;
+        const s = [...byValue].sort((a, b) => b.d - a.d).filter(x => x.d > 0), top = s[0];
+        const costUSD = tickerOfShares.reduce((a, _, i) => a + pruOfShares[i] * numberOfShares[i], 0);
+        const divUSD = tickerOfShares.reduce((a, _, i) => a + dividendPerShares[i] * numberOfShares[i], 0);
+        SP_detailModal({
+            kicker: 'Récap', title: 'Dividendes annuels',
+            stats: [['Bruts par an', fmtEUR(totalDividend)], ['Nets estimés', fmtEUR(net)], ['Rendement', fmtPct(yieldOfWallet)]],
+            bullets: [
+                `Environ ${fmtEUR(totalDividend / 12)} bruts par mois en moyenne, ${fmtEUR(net / 12)} nets (retenue de ${fmtPct((1 - ratio) * 100)}).`,
+                costUSD > 0 && `Rendement sur prix de revient (yield on cost) : ${fmtPct(divUSD / costUSD * 100)}.`,
+                top && `Premier contributeur : ${top.t}, ${fmtEUR(top.d)} par an (${fmtPct(top.d / totalDividend * 100)} du total).`,
+                `Reçus en ${curYear} : ${fmtEUR(c.dividendsYear)} nets · depuis le début : ${fmtEUR(c.totalDividendReceived)} nets.`,
+                'Estimation sur les dividendes actuels et le nombre d\u2019actions détenues, au taux de change du jour.'
+            ],
+            chartTitle: 'Dividendes bruts annuels par action',
+            chart: { type: 'bar', data: { labels: s.map(x => x.t), datasets: [
+                { label: 'Dividende brut par an', data: s.map(x => +x.d.toFixed(2)), borderRadius: 6,
+                  backgroundColor: s.map(x => SP_tickerColor(tickerOfShares.indexOf(x.t), 0.6)), borderColor: s.map(x => SP_tickerColor(tickerOfShares.indexOf(x.t), 1)), borderWidth: 1 }
+            ] }, options: baseOpts(fmtEUR, { indexAxis: 'y', scales: { x: { ticks: { color: th.tick, callback: v => SP_eur0(v) }, grid: { color: th.grid } }, y: { grid: { display: false }, ticks: { color: th.tick } } } }) }
+        });
+    } else if (key === 'cash') {
+        const share = CashOnHand / c.totalWallet * 100;
+        const dep = {}, wd = {};
+        (SP_transactions || []).forEach(t => {
+            const y = (t.date || '').slice(0, 4); if (!y) return;
+            if (t.type === 'Dépôt') dep[y] = (dep[y] || 0) + Number(t.amount || 0);
+            if (t.type === 'Retrait') wd[y] = (wd[y] || 0) + Number(t.amount || 0);
+        });
+        const ys = [...new Set([...Object.keys(dep), ...Object.keys(wd)])].sort();
+        const lastDep = (SP_transactions || []).filter(t => t.type === 'Dépôt').sort((a, b) => (b.date + (b.time || '')).localeCompare(a.date + (a.time || '')))[0];
+        const totDep = Object.values(dep).reduce((a, b) => a + b, 0), totWd = Object.values(wd).reduce((a, b) => a + b, 0);
+        SP_detailModal({
+            kicker: 'Récap', title: 'Cash disponible',
+            stats: [['Cash', fmtEUR(CashOnHand)], ['Part du portefeuille', fmtPct(share)], ['Investi en actions', fmtEUR(c.finalValue)]],
+            bullets: [
+                share < 5 ? `Le cash pèse ${fmtPct(share)} du portefeuille : presque tout est investi.` : `Le cash pèse ${fmtPct(share)} du portefeuille, prêt à saisir une opportunité.`,
+                lastDep && `Dernier dépôt : ${fmtEUR(lastDep.amount)} le ${SP_frDate(lastDep.date)}.`,
+                ys.length && `Depuis le début : ${fmtEUR(totDep)} déposés${totWd ? ` et ${fmtEUR(totWd)} retirés` : ''}.`
+            ],
+            chartTitle: 'Dépôts et retraits par année',
+            chart: ys.length ? { type: 'bar', data: { labels: ys.map(yLabel), datasets: [
+                { label: 'Dépôts', data: ys.map(y => +(dep[y] || 0).toFixed(2)), backgroundColor: 'rgba(99,102,241,.6)', borderRadius: 6 },
+                { label: 'Retraits', data: ys.map(y => +(wd[y] || 0).toFixed(2)), backgroundColor: 'rgba(245,158,11,.7)', borderRadius: 6 }
+            ] }, options: baseOpts(SP_eur0) } : null
+        });
+    }
+}
+
+function SP_bindKpis() {
+    document.querySelectorAll('[data-kpi]').forEach(b => {
+        if (b.dataset.bound) return;
+        b.dataset.bound = '1';
+        const open = () => SP_openKpiDetail(b.dataset.kpi);
+        b.addEventListener('click', e => { if (e.target.closest('.sp-goal, #privacy-toggle')) return; open(); });
+        b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+}
 
 // ===================================================================================
 // OBJECTIFS (2 barres de progression configurables)
